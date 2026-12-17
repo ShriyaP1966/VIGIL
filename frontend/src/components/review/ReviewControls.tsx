@@ -72,7 +72,7 @@ export const ReviewControls: React.FC<ReviewControlsProps> = ({ subject, state, 
               maxLength={1000}
               rows={2}
               placeholder="Why? Do not paste OTPs, passwords or card numbers."
-              className="mt-1 w-full bg-bg-main border border-border-subtle rounded p-2 text-xs text-text-primary focus:outline-none focus:border-accent-primary"
+              className="mt-1 w-full bg-bg-main border border-border-strong rounded p-2 text-xs text-text-primary focus:outline-none focus:border-accent-primary"
             />
           </label>
           <div className="grid grid-cols-3 gap-2">

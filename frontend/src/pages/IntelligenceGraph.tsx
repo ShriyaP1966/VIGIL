@@ -12,8 +12,11 @@ import {
   incidentsMentioning,
   isAssociationEdge,
   EDGE_COLORS,
+  EDGE_DASH,
   type VigilNodeData,
 } from '../components/graph/graph_layout';
+import { useTheme } from '../theme/theme';
+import { cssVar } from '../theme/colors';
 
 const nodeTypes = { vigil: VigilNode };
 
@@ -39,6 +42,7 @@ export const IntelligenceGraph: React.FC<IntelligenceGraphProps> = ({
   const [tableView, setTableView] = useState(false);
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [showStructural, setShowStructural] = useState(true);
+  const { resolved: theme } = useTheme();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -111,7 +115,7 @@ export const IntelligenceGraph: React.FC<IntelligenceGraphProps> = ({
               type="checkbox"
               checked={showStructural}
               onChange={e => setShowStructural(e.target.checked)}
-              className="accent-sky-400"
+              className="accent-accent-primary"
             />
             Show identifier links
           </label>
@@ -127,23 +131,23 @@ export const IntelligenceGraph: React.FC<IntelligenceGraphProps> = ({
         </button>
       </div>
 
-      {/* Legend (wording required by blueprint §12.5) */}
-      <div className="bg-bg-elevated/40 border-b border-border-subtle px-4 sm:px-6 py-2 flex flex-wrap items-center gap-x-6 gap-y-1 text-xs text-text-muted">
+      {/* Legend (wording required by blueprint §12.5). Each link type differs by line style and label, not only colour. */}
+      <div className="bg-bg-elevated/40 border-b border-border-subtle px-4 sm:px-6 py-2 flex flex-wrap items-center gap-x-6 gap-y-1 text-xs text-text-secondary">
         <span className="flex items-center gap-2">
-          <span className="w-5 h-0.5" style={{ background: EDGE_COLORS.OBSERVED_MATCH }} aria-hidden="true" />
-          <span><strong className="text-text-primary">Solid blue = identifier observed in both incidents.</strong> It is not proof of one campaign.</span>
+          <svg width="28" height="8" aria-hidden="true"><line x1="0" y1="4" x2="28" y2="4" stroke={EDGE_COLORS.OBSERVED_MATCH} strokeWidth="2.5" /></svg>
+          <span><strong className="text-text-primary">Solid = identifier observed in both incidents.</strong> It is not proof of one campaign.</span>
         </span>
         <span className="flex items-center gap-2">
-          <span className="w-5 border-t-2 border-dashed" style={{ borderColor: EDGE_COLORS.CANDIDATE_ASSOCIATION }} aria-hidden="true" />
-          <span><strong className="text-text-primary">Dashed amber = candidate.</strong> Similar script, no shared identifier; the label is the similarity.</span>
+          <svg width="28" height="8" aria-hidden="true"><line x1="0" y1="4" x2="28" y2="4" stroke={EDGE_COLORS.CANDIDATE_ASSOCIATION} strokeWidth="2.5" strokeDasharray={EDGE_DASH.CANDIDATE_ASSOCIATION} /></svg>
+          <span><strong className="text-text-primary">Dashed = candidate.</strong> Similar script, no shared identifier; the label is the similarity.</span>
         </span>
         <span className="flex items-center gap-2">
-          <span className="w-5 border-t-2 border-dashed" style={{ borderColor: EDGE_COLORS.DISPUTED_ASSOCIATION }} aria-hidden="true" />
-          Dashed red = disputed (flagged by an analyst)
+          <svg width="28" height="8" aria-hidden="true"><line x1="0" y1="4" x2="28" y2="4" stroke={EDGE_COLORS.DISPUTED_ASSOCIATION} strokeWidth="2.5" strokeDasharray={EDGE_DASH.DISPUTED_ASSOCIATION} strokeLinecap="round" /></svg>
+          <span><strong className="text-text-primary">Dotted = disputed</strong> (by a counter-evidence rule or an analyst), labelled ⚠ disputed.</span>
         </span>
         <span className="flex items-center gap-2">
-          <span className="w-5 h-1 rounded" style={{ background: EDGE_COLORS.ANALYST_VERIFIED_ASSOCIATION }} aria-hidden="true" />
-          Thick teal = accepted by an analyst
+          <svg width="28" height="8" aria-hidden="true"><line x1="0" y1="4" x2="28" y2="4" stroke={EDGE_COLORS.ANALYST_VERIFIED_ASSOCIATION} strokeWidth="5" /></svg>
+          <span><strong className="text-text-primary">Thick = accepted by an analyst</strong>, labelled ✓ analyst verified.</span>
         </span>
       </div>
 
@@ -239,11 +243,11 @@ export const IntelligenceGraph: React.FC<IntelligenceGraphProps> = ({
               minZoom={0.3}
               maxZoom={1.6}
               nodesConnectable={false}
-              colorMode="dark"
+              colorMode={theme}
               proOptions={{ hideAttribution: true }}
               aria-label="Intelligence graph. Click a node or link to inspect it; use Table view for a keyboard-friendly list."
             >
-              <Background gap={24} color="#1E293B" />
+              <Background gap={28} size={1.5} color={cssVar('grid')} />
               <Controls showInteractive={false} />
             </ReactFlow>
             <p className="absolute bottom-3 right-4 text-[11px] text-text-muted bg-bg-main/80 px-2 py-1 rounded pointer-events-none">

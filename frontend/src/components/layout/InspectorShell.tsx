@@ -236,7 +236,7 @@ const NodePanel: React.FC<{ info: NodeInspectorInfo; onOpenIncident: (id: number
         <button
           type="button"
           onClick={() => onOpenIncident(d.incident_id)}
-          className="w-full text-xs font-semibold bg-accent-primary text-bg-main py-2 rounded-md hover:bg-sky-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary"
+          className="w-full text-xs font-semibold bg-accent-primary text-bg-main py-2 rounded-md hover:bg-accent-primary/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary"
         >
           Open investigation detail
         </button>

@@ -1,6 +1,7 @@
 import React from 'react';
 import type { UtteranceView } from '../../types';
-import { buildSegments, LABEL_COLORS, LABEL_NAMES, LABEL_ORDER } from './segments';
+import { buildSegments, LABEL_COLORS, LABEL_NAMES, LABEL_ORDER, labelTint } from './segments';
+import { cssVar } from '../../theme/colors';
 
 interface TacticTranscriptProps {
   utterances: UtteranceView[];
@@ -38,7 +39,8 @@ export const TacticTranscript: React.FC<TacticTranscriptProps> = ({ utterances }
               <p className="text-sm text-text-secondary font-mono leading-relaxed whitespace-pre-wrap break-words">
                 {segments.map((seg, i) => {
                   if (seg.labels.length === 0 && seg.injection.length === 0) return <span key={i}>{seg.text}</span>;
-                  const color = seg.labels.length ? LABEL_COLORS[seg.labels[0]] : '#EF4444';
+                  const color = seg.labels.length ? LABEL_COLORS[seg.labels[0]] : cssVar('risk-critical');
+                  const tint = seg.labels.length ? labelTint(seg.labels[0], 0.2) : cssVar('risk-critical', 0.2);
                   const title = [
                     seg.labels.map(l => LABEL_NAMES[l] ?? l).join(', '),
                     seg.injection.length ? `Manipulation attempt (${seg.injection.join(', ')}): ignored for scoring` : '',
@@ -49,9 +51,9 @@ export const TacticTranscript: React.FC<TacticTranscriptProps> = ({ utterances }
                       title={title}
                       className="rounded px-0.5 text-text-primary"
                       style={{
-                        backgroundColor: `${color}33`,
+                        backgroundColor: tint,
                         boxShadow: `inset 0 -2px 0 ${color}`,
-                        outline: seg.injection.length ? '1px dashed #EF4444' : undefined,
+                        outline: seg.injection.length ? `1px dashed ${cssVar('risk-critical')}` : undefined,
                       }}
                     >
                       {seg.text}

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { AlertTriangle, Eye, Shield, Trash2 } from 'lucide-react';
+import { AlertTriangle, Eye, Monitor, Moon, Palette, Shield, Sun, Trash2 } from 'lucide-react';
+import { THEME_CHOICES, THEME_LABEL, useTheme, type ThemeChoice } from '../theme/theme';
 import { apiClient, ApiMode } from '../services/api/client';
 import { useToast } from '../components/ui/Toast';
 
@@ -11,8 +12,16 @@ const MODE_TEXT: Record<ApiMode, string> = {
   static: 'Hosted demo: precomputed synthetic data. Nothing you do here is stored or analysed.',
 };
 
+const THEME_HELP: Record<ThemeChoice, string> = {
+  light: 'Radar paper: dark ink on a light background.',
+  dark: 'Noir radar: light ink on a dark background.',
+  system: 'Follow your device setting, and change when it does.',
+};
+const THEME_ICON = { light: Sun, dark: Moon, system: Monitor } as const;
+
 export const Settings: React.FC<{ apiMode: ApiMode }> = ({ apiMode }) => {
   const toast = useToast();
+  const { choice, resolved, setTheme } = useTheme();
   const live = apiMode === 'live';
   const [confirming, setConfirming] = useState(false);
   const [clearing, setClearing] = useState(false);
@@ -65,6 +74,39 @@ export const Settings: React.FC<{ apiMode: ApiMode }> = ({ apiMode }) => {
           </label>
         </fieldset>
         <p className="text-xs text-text-secondary"><strong>Right now:</strong> {MODE_TEXT[apiMode]}</p>
+      </section>
+
+      <section aria-labelledby="set-theme" className="bg-bg-card border border-border-subtle rounded-lg p-6 space-y-4">
+        <h2 id="set-theme" className="text-sm font-semibold text-text-primary flex items-center gap-2">
+          <Palette className="w-4 h-4 text-accent-primary" aria-hidden="true" />Appearance
+        </h2>
+        <fieldset>
+          <legend className="text-xs text-text-secondary mb-2">Theme (saved in this browser only)</legend>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            {THEME_CHOICES.map(t => {
+              const Icon = THEME_ICON[t];
+              const active = choice === t;
+              return (
+                <label key={t}
+                  className={`flex items-start gap-3 rounded-md border p-3 text-xs cursor-pointer transition-colors ${
+                    active ? 'border-accent-primary bg-accent-primary/10' : 'border-border-strong hover:bg-bg-elevated'}`}>
+                  <input type="radio" name="theme" value={t} checked={active} onChange={() => setTheme(t)}
+                         className={`mt-0.5 accent-accent-primary ${focusRing}`} />
+                  <span>
+                    <strong className="flex items-center gap-1.5 text-text-primary">
+                      <Icon className="w-3.5 h-3.5" aria-hidden="true" />{THEME_LABEL[t]}
+                    </strong>
+                    <span className="block text-text-secondary mt-0.5">{THEME_HELP[t]}</span>
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+        <p className="text-xs text-text-secondary">
+          <strong>Showing:</strong> {resolved} theme. Both themes meet WCAG AA contrast (checked by a test), and link types
+          differ by line style and text label as well as colour. Animations stop when your device asks for reduced motion.
+        </p>
       </section>
 
       <section aria-labelledby="set-trans" className="bg-bg-card border border-border-subtle rounded-lg p-6 space-y-3">

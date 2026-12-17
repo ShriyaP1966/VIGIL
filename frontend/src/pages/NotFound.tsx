@@ -12,7 +12,7 @@ export const NotFound: React.FC<{ path: string }> = ({ path }) => (
       moved, or the link may be mistyped.
     </p>
     <div className="flex flex-wrap items-center justify-center gap-3 text-sm">
-      <Link to="/" className="inline-flex items-center bg-accent-primary hover:bg-sky-400 text-bg-main font-semibold px-4 py-2 rounded-md transition-colors">
+      <Link to="/" className="inline-flex items-center bg-accent-primary hover:bg-accent-primary/90 text-bg-main font-semibold px-4 py-2 rounded-md transition-colors">
         Go to Overview
       </Link>
       <Link to="/campaigns" className="text-accent-primary hover:underline">Campaign hypotheses</Link>

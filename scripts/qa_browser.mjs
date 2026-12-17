@@ -1,12 +1,13 @@
 // Real-browser QA for the built frontend (headless Edge or Chrome over the DevTools protocol, no dependencies).
 //
-//   node scripts/qa_browser.mjs --dist frontend/dist --edge "<path to msedge.exe>" --profile <empty temp dir> [--backend http://127.0.0.1:8765]
+//   node scripts/qa_browser.mjs --dist frontend/dist --edge "<path to msedge.exe>" --profile <empty temp dir> [--backend http://127.0.0.1:8765] [--theme light|dark]
 //
 // Without --backend the app runs in the hosted static-demo mode (the /api path answers 404, exactly like the static
 // host). With --backend, /api/* is proxied to a running backend and the app runs in live mode.
 // Checks: every route loads with no console error or uncaught exception, no horizontal scroll at 390 px and 1280 px,
 // the main interactions work, the core workflow is reachable by keyboard alone with a visible focus ring, and a text
 // contrast audit (WCAG AA 4.5:1, 3:1 for large text) finds no failing visible text. Exits 1 on any failure.
+// --theme stores that theme before every page load (default: dark) and checks the page really shows it.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,7 +19,10 @@ const edgeExe = arg('edge');
 const profile = arg('profile');
 const backend = arg('backend', '');
 const port = Number(arg('port', '9444'));
-const MODE = backend ? 'live' : 'static';
+const THEME = arg('theme', 'dark');
+if (!['light', 'dark'].includes(THEME)) throw new Error('--theme must be light or dark');
+const MODE = (backend ? 'live' : 'static') + '/' + THEME;
+const LIVE = !!backend;
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.csv': 'text/csv', '.svg': 'image/svg+xml', '.png': 'image/png' };
 
 const server = http.createServer(async (req, res) => {
@@ -75,6 +79,8 @@ const problems = () => events.filter(e =>
 const overflow = `(()=>document.documentElement.scrollWidth - innerWidth)()`;
 
 await send('Page.enable'); await send('Runtime.enable'); await send('Log.enable'); await send('Network.enable');
+// The chosen theme is in storage before any app code runs (the inline script in index.html reads it).
+await send('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.setItem('vigil-theme', ${JSON.stringify(THEME)}); } catch (e) {}` });
 
 const ROUTES = ['/', '/incidents', '/incidents/new', '/incidents/1', '/graph', '/campaigns', '/campaigns/1', '/scenarios', '/simulated-call', '/reports', '/settings', '/nope'];
 
@@ -92,6 +98,13 @@ for (const [w, h, tag] of [[1280, 800, 'desktop'], [390, 844, 'phone']]) {
   }
 }
 await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+
+// ---------- theme ----------
+await goto('/');
+check(`theme: the page shows the ${THEME} theme`, await ev(`document.documentElement.classList.contains('dark') === ${THEME === 'dark'}`));
+await click('[data-testid="theme-toggle"]'); await sleep(300);
+const afterToggle = await ev(`localStorage.getItem('vigil-theme') + ' ' + document.documentElement.classList.contains('dark')`);
+check('theme: the top-bar toggle switches the theme and stores the choice', afterToggle !== `${THEME} ${THEME === 'dark'}`, afterToggle);
 
 // ---------- Investigations ----------
 await goto('/incidents');
@@ -154,7 +167,7 @@ check('reports: JSON and CSV downloads are produced', dl.includes(`vigil_report_
 check('reports: a success toast is announced', new RegExp(`Saved vigil_report_incident_${rid}`).test(await ev('document.body.innerText')));
 
 // ---------- keyboard-only workflow (reseed first in live mode is not needed: static data is always present) ----------
-if (MODE === 'static') {
+if (!LIVE) {
   await goto('/');
   await ev(`document.body.focus(); document.activeElement.blur()`);
   let reached = false;
@@ -213,7 +226,7 @@ check('contrast: no visible text below WCAG AA on the main pages', contrastFailu
 // ---------- Settings (last: in live mode it erases the data on purpose) ----------
 await goto('/settings');
 const disabled = await ev(`[...document.querySelectorAll('button')].find(b=>/Clear all local data/.test(b.innerText))?.disabled`);
-if (MODE === 'static') {
+if (!LIVE) {
   check('settings: clearing data is disabled in the hosted demo, with an explanation', disabled === true && /stores no data/.test(await ev('document.body.innerText')));
 } else {
   check('settings: clear data is available in live mode', disabled === false);

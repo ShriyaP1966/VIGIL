@@ -22,11 +22,11 @@ const graph: GraphData = {
 };
 
 describe('graph layout and edge semantics', () => {
-  it('labels an observed match "observed match" and draws it solid, thin and sky-blue', () => {
+  it('labels an observed match "observed match" and draws it solid in the observed-link theme colour', () => {
     const { edges } = buildFlowElements(graph);
     const assoc = edges.find(e => e.id === 'assoc_1')!;
     expect(assoc.label).toBe('observed match');
-    expect(assoc.style?.stroke).toBe('#38BDF8');
+    expect(assoc.style?.stroke).toBe('rgb(var(--vg-link-observed))');
     expect(assoc.style?.strokeDasharray).toBeUndefined();
     expect(assoc.style?.strokeWidth).toBeLessThan(2.5);
   });
@@ -53,6 +53,17 @@ describe('graph layout and edge semantics', () => {
     expect(verified.strokeWidth).toBeGreaterThan(observed.strokeWidth);
     expect(rejected.opacity).toBeLessThan(1);
     expect(new Set([observed.stroke, candidate.stroke, verified.stroke, disputed.stroke, rejected.stroke]).size).toBe(5);
+  });
+
+  it('never relies on colour alone: candidate (dashed) and disputed (dotted) differ in line style too', () => {
+    const candidate = edgeVisual('CANDIDATE_ASSOCIATION');
+    const disputed = edgeVisual('DISPUTED_ASSOCIATION');
+    expect(candidate.strokeDasharray).not.toBe(disputed.strokeDasharray);
+    expect(edgeVisual('OBSERVED_MATCH').strokeDasharray).toBeUndefined();
+    // Every colour is a theme variable, so it follows light and dark mode.
+    for (const s of ['OBSERVED_MATCH', 'CANDIDATE_ASSOCIATION', 'ANALYST_VERIFIED_ASSOCIATION', 'DISPUTED_ASSOCIATION', 'REJECTED_ASSOCIATION', 'structural']) {
+      expect(edgeVisual(s).stroke).toMatch(/^rgb\(var\(--vg-[a-z-]+\)\)$/);
+    }
   });
 
   it('derives edge labels from status, including candidate similarity', () => {

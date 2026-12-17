@@ -1,5 +1,6 @@
 import type { Edge, Node } from '@xyflow/react';
 import type { AssociationStatus, GraphData, GraphEdge, GraphNode, RiskBand } from '../../types';
+import { cssVar } from '../../theme/colors';
 
 /** Blueprint §12.5 graph semantics, implemented as pure functions so they can be unit-tested. */
 
@@ -12,20 +13,27 @@ export interface VigilNodeData extends Record<string, unknown> {
   graphNode: GraphNode;
 }
 
+/** Theme-aware colours (CSS variables from src/index.css): they follow the light / dark theme. */
 export const RISK_COLORS: Record<RiskBand, string> = {
-  LOW: '#22C55E',
-  ELEVATED: '#EAB308',
-  HIGH: '#F59E0B',
-  CRITICAL: '#EF4444',
+  LOW: cssVar('risk-low'),
+  ELEVATED: cssVar('risk-elevated'),
+  HIGH: cssVar('risk-high'),
+  CRITICAL: cssVar('risk-critical'),
 };
 
 export const EDGE_COLORS = {
-  structural: '#475569',
-  OBSERVED_MATCH: '#38BDF8',
-  CANDIDATE_ASSOCIATION: '#EAB308',
-  ANALYST_VERIFIED_ASSOCIATION: '#2DD4BF',
-  DISPUTED_ASSOCIATION: '#EF4444',
-  REJECTED_ASSOCIATION: '#64748B',
+  structural: cssVar('link-structural'),
+  OBSERVED_MATCH: cssVar('link-observed'),
+  CANDIDATE_ASSOCIATION: cssVar('link-candidate'),
+  ANALYST_VERIFIED_ASSOCIATION: cssVar('link-verified'),
+  DISPUTED_ASSOCIATION: cssVar('link-disputed'),
+  REJECTED_ASSOCIATION: cssVar('link-rejected'),
+} as const;
+
+/** Line styles. Colour is never the only cue: each status also has its own dash pattern and a text label. */
+export const EDGE_DASH = {
+  CANDIDATE_ASSOCIATION: '8 5',   // dashed
+  DISPUTED_ASSOCIATION: '2 5',    // dotted
 } as const;
 
 const KINDS: NodeKind[] = ['incident', 'phone', 'upi_handle', 'email', 'domain', 'url', 'organisation'];
@@ -70,21 +78,21 @@ export interface EdgeVisual {
   opacity?: number;
 }
 
-/** Visual style per association state: solid thin blue / dashed amber / thick teal / dashed red / faded grey. */
+/** Visual style per association state: solid lime / dashed amber / thick mint / dotted red / faded grey. */
 export function edgeVisual(status: string): EdgeVisual {
   switch (status as AssociationStatus | 'structural') {
     case 'OBSERVED_MATCH':
-      return { stroke: EDGE_COLORS.OBSERVED_MATCH, strokeWidth: 1.5 };
+      return { stroke: EDGE_COLORS.OBSERVED_MATCH, strokeWidth: 2 };
     case 'CANDIDATE_ASSOCIATION':
-      return { stroke: EDGE_COLORS.CANDIDATE_ASSOCIATION, strokeWidth: 1.5, strokeDasharray: '6 4' };
+      return { stroke: EDGE_COLORS.CANDIDATE_ASSOCIATION, strokeWidth: 2, strokeDasharray: EDGE_DASH.CANDIDATE_ASSOCIATION };
     case 'ANALYST_VERIFIED_ASSOCIATION':
-      return { stroke: EDGE_COLORS.ANALYST_VERIFIED_ASSOCIATION, strokeWidth: 3.5 };
+      return { stroke: EDGE_COLORS.ANALYST_VERIFIED_ASSOCIATION, strokeWidth: 4 };
     case 'DISPUTED_ASSOCIATION':
-      return { stroke: EDGE_COLORS.DISPUTED_ASSOCIATION, strokeWidth: 1.5, strokeDasharray: '6 4' };
+      return { stroke: EDGE_COLORS.DISPUTED_ASSOCIATION, strokeWidth: 2.25, strokeDasharray: EDGE_DASH.DISPUTED_ASSOCIATION };
     case 'REJECTED_ASSOCIATION':
       return { stroke: EDGE_COLORS.REJECTED_ASSOCIATION, strokeWidth: 1, opacity: 0.35 };
     default:
-      return { stroke: EDGE_COLORS.structural, strokeWidth: 1 };
+      return { stroke: EDGE_COLORS.structural, strokeWidth: 1.25 };
   }
 }
 
@@ -185,9 +193,9 @@ export function buildFlowElements(
       target: e.target,
       label: edgeLabel(e),
       style: edgeVisual(status),
-      labelStyle: { fill: '#F8FAFC', fontSize: 11, fontFamily: 'JetBrains Mono, monospace' },
-      labelBgStyle: { fill: '#111827', fillOpacity: 0.95 },
-      labelBgPadding: [6, 3],
+      labelStyle: { fill: cssVar('text-primary'), fontSize: 13, fontWeight: 600, fontFamily: 'JetBrains Mono, monospace' },
+      labelBgStyle: { fill: cssVar('bg-card'), fillOpacity: 0.95, stroke: EDGE_COLORS[status as keyof typeof EDGE_COLORS] ?? EDGE_COLORS.structural, strokeWidth: 1 },
+      labelBgPadding: [8, 4],
       labelBgBorderRadius: 4,
       interactionWidth: 24,
       focusable: true,

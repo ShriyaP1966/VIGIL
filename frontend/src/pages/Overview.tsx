@@ -48,7 +48,7 @@ export const Overview: React.FC<OverviewProps> = ({ onNavigate }) => {
         </div>
         <button
           onClick={() => onNavigate('new_investigation')}
-          className="inline-flex items-center gap-2 bg-accent-primary hover:bg-sky-400 text-bg-main px-4 py-2 rounded-md font-semibold text-sm transition-colors shadow-sm self-start"
+          className="inline-flex items-center gap-2 bg-accent-primary hover:bg-accent-primary/90 text-bg-main px-4 py-2 rounded-md font-semibold text-sm transition-colors shadow-sm self-start"
         >
           <Plus className="w-4 h-4" />
           <span>New Investigation</span>

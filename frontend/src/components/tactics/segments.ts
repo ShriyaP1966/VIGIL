@@ -1,4 +1,5 @@
 import type { InjectionSpan, TacticSpan } from '../../types';
+import { cssVar } from '../../theme/colors';
 
 /** Display order of tactic labels; the first label present on a segment decides its colour. */
 export const LABEL_ORDER = [
@@ -6,17 +7,28 @@ export const LABEL_ORDER = [
   'FINANCIAL_DEMAND', 'CREDENTIAL_REQUEST', 'LEGITIMATE', 'OTHER_SUSPICIOUS',
 ] as const;
 
-export const LABEL_COLORS: Record<string, string> = {
-  AUTHORITY_IMPERSONATION: '#38BDF8',
-  FALSE_ALLEGATION: '#A78BFA',
-  THREAT_INTIMIDATION: '#EF4444',
-  ISOLATION: '#F97316',
-  URGENCY: '#EAB308',
-  FINANCIAL_DEMAND: '#F472B6',
-  CREDENTIAL_REQUEST: '#2DD4BF',
-  LEGITIMATE: '#22C55E',
-  OTHER_SUSPICIOUS: '#94A3B8',
+/** CSS-variable token per tactic label; each has a light and a dark value in src/index.css (WCAG AA as text). */
+export const LABEL_TOKENS: Record<string, string> = {
+  AUTHORITY_IMPERSONATION: 'tactic-authority',
+  FALSE_ALLEGATION: 'tactic-allegation',
+  THREAT_INTIMIDATION: 'tactic-threat',
+  ISOLATION: 'tactic-isolation',
+  URGENCY: 'tactic-urgency',
+  FINANCIAL_DEMAND: 'tactic-demand',
+  CREDENTIAL_REQUEST: 'tactic-credential',
+  LEGITIMATE: 'tactic-legitimate',
+  OTHER_SUSPICIOUS: 'tactic-other',
 };
+
+/** Theme-aware colour per tactic label (follows light / dark mode). */
+export const LABEL_COLORS: Record<string, string> = Object.fromEntries(
+  Object.entries(LABEL_TOKENS).map(([label, token]) => [label, cssVar(token)]),
+);
+
+/** The same colour at an opacity, for highlight backgrounds. */
+export function labelTint(label: string, alpha: number): string {
+  return cssVar(LABEL_TOKENS[label] ?? 'tactic-other', alpha);
+}
 
 export const LABEL_NAMES: Record<string, string> = {
   AUTHORITY_IMPERSONATION: 'Authority claim',

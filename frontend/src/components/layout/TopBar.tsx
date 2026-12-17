@@ -1,6 +1,7 @@
 import React from 'react';
 import { Search, Plus, Radio, Server, Menu } from 'lucide-react';
 import { ApiMode } from '../../services/api/client';
+import { ThemeToggle } from './ThemeToggle';
 
 interface TopBarProps {
   apiMode: ApiMode;
@@ -83,13 +84,15 @@ export const TopBar: React.FC<TopBarProps> = ({ apiMode, onNewInvestigation, onO
           )}
         </div>
 
+        <ThemeToggle />
+
         {/* Quick New Investigation Button: icon-only on phones */}
         <button
           type="button"
           onClick={onNewInvestigation}
           aria-label="New Investigation"
           title="New Investigation"
-          className="shrink-0 flex items-center gap-2 bg-accent-primary hover:bg-sky-400 text-bg-main font-semibold p-2 sm:px-3.5 sm:py-1.5 rounded-md text-sm transition-colors shadow-sm"
+          className="shrink-0 flex items-center gap-2 bg-accent-primary hover:bg-accent-primary/90 text-bg-main font-semibold p-2 sm:px-3.5 sm:py-1.5 rounded-md text-sm transition-colors shadow-sm"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
           <span className="hidden sm:inline">New Investigation</span>

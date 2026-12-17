@@ -150,14 +150,14 @@ export const ScenarioLab: React.FC<{ apiMode: ApiMode }> = ({ apiMode }) => {
                       disabled={!info.rotation_adjustable}
                       onChange={e => setRotation(Number(e.target.value))}
                       aria-valuetext={shownRotation == null ? 'not used' : `${Math.round(shownRotation * 100)} percent of identifiers replaced`}
-                      className={`w-full accent-sky-400 disabled:opacity-40 ${focusRing}`}
+                      className={`w-full accent-accent-primary disabled:opacity-40 ${focusRing}`}
                     />
                     <div className="flex justify-between text-[10px] text-text-muted"><span>0 never replaced</span><span>1 always replaced</span></div>
                   </div>
                   <div className="flex gap-2">
                     <button
                       type="button" onClick={() => void execute(false)} disabled={loading}
-                      className={`inline-flex items-center gap-2 bg-accent-primary hover:bg-sky-400 text-bg-main font-semibold px-4 py-2 rounded-md text-sm disabled:opacity-50 ${focusRing}`}
+                      className={`inline-flex items-center gap-2 bg-accent-primary hover:bg-accent-primary/90 text-bg-main font-semibold px-4 py-2 rounded-md text-sm disabled:opacity-50 ${focusRing}`}
                     >
                       <Play className="w-4 h-4" aria-hidden="true" />{loading ? 'Running…' : 'Run'}
                     </button>

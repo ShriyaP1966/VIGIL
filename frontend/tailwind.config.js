@@ -1,5 +1,11 @@
 /** @type {import('tailwindcss').Config} */
+
+// Every colour is a CSS variable (an RGB triplet defined in src/index.css for :root = light and .dark = dark),
+// so opacity modifiers such as bg-accent-primary/10 keep working in both themes.
+const v = (name) => `rgb(var(--vg-${name}) / <alpha-value>)`;
+
 export default {
+  darkMode: 'class',
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -8,35 +14,42 @@ export default {
     extend: {
       colors: {
         bg: {
-          main: '#0B1020',
-          sidebar: '#0F172A',
-          card: '#111827',
-          elevated: '#1E293B',
+          main: v('bg-main'),
+          sidebar: v('bg-sidebar'),
+          card: v('bg-card'),
+          elevated: v('bg-elevated'),
         },
         border: {
-          subtle: '#263248',
-          focus: '#38BDF8',
+          subtle: v('border-subtle'),
+          strong: v('border-strong'),
+          focus: v('border-focus'),
         },
         accent: {
-          primary: '#38BDF8',
-          secondary: '#2DD4BF',
+          primary: v('accent-primary'),
+          secondary: v('accent-secondary'),
         },
         risk: {
-          low: '#22C55E',
-          elevated: '#EAB308',
-          high: '#F59E0B',
-          critical: '#F87171',     // 5.3:1 on the lightest panel; also readable as a solid fill with dark text
+          low: v('risk-low'),
+          elevated: v('risk-elevated'),
+          high: v('risk-high'),
+          critical: v('risk-critical'),
         },
         text: {
-          primary: '#F8FAFC',
-          secondary: '#94A3B8',
-          muted: '#8796AB',     // 4.9:1 on the lightest panel (WCAG AA); the earlier #64748B measured 3.1-3.7:1
-        }
+          primary: v('text-primary'),
+          secondary: v('text-secondary'),
+          muted: v('text-muted'),
+        },
+        link: {
+          observed: v('link-observed'),
+          candidate: v('link-candidate'),
+          disputed: v('link-disputed'),
+          verified: v('link-verified'),
+        },
       },
       fontFamily: {
-        sans: ['Inter', 'sans-serif'],
-        mono: ['JetBrains Mono', 'monospace'],
-      }
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+      },
     },
   },
   plugins: [],

@@ -44,7 +44,7 @@ export const Investigations: React.FC = () => {
         </div>
         <Link
           to={pathFor('new_investigation')}
-          className={`inline-flex items-center gap-2 self-start bg-accent-primary hover:bg-sky-400 text-bg-main font-semibold px-4 py-2 rounded-md text-sm transition-colors ${focusRing}`}
+          className={`inline-flex items-center gap-2 self-start bg-accent-primary hover:bg-accent-primary/90 text-bg-main font-semibold px-4 py-2 rounded-md text-sm transition-colors ${focusRing}`}
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
           <span>New Investigation</span>
@@ -61,7 +61,7 @@ export const Investigations: React.FC = () => {
               onChange={e => set({ q: e.target.value })}
               aria-label="Search investigations"
               placeholder="Search by case code, title, channel, language or status"
-              className={`w-full bg-bg-main border border-border-subtle rounded-md pl-9 pr-3 py-2 text-sm text-text-primary placeholder:text-text-muted ${focusRing}`}
+              className={`w-full bg-bg-main border border-border-strong rounded-md pl-9 pr-3 py-2 text-sm text-text-primary placeholder:text-text-muted ${focusRing}`}
             />
           </div>
           <label className="flex items-center gap-2 text-xs text-text-secondary">
@@ -69,7 +69,7 @@ export const Investigations: React.FC = () => {
             <select
               value={filter.channel}
               onChange={e => set({ channel: e.target.value })}
-              className={`bg-bg-main border border-border-subtle rounded-md px-2 py-2 text-sm text-text-primary ${focusRing}`}
+              className={`bg-bg-main border border-border-strong rounded-md px-2 py-2 text-sm text-text-primary ${focusRing}`}
             >
               <option value="ALL">All</option>
               {channels.map(c => <option key={c} value={c}>{c}</option>)}
@@ -80,7 +80,7 @@ export const Investigations: React.FC = () => {
             <select
               value={filter.sort}
               onChange={e => set({ sort: e.target.value as SortKey })}
-              className={`bg-bg-main border border-border-subtle rounded-md px-2 py-2 text-sm text-text-primary ${focusRing}`}
+              className={`bg-bg-main border border-border-strong rounded-md px-2 py-2 text-sm text-text-primary ${focusRing}`}
             >
               <option value="newest">Newest first</option>
               <option value="risk">Highest risk first</option>

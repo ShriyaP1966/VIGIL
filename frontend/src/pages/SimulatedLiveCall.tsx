@@ -108,13 +108,13 @@ export const SimulatedLiveCall: React.FC = () => {
               Script
               <select
                 value={name ?? ''} onChange={e => choose(e.target.value)}
-                className={`bg-bg-card border border-border-subtle rounded-md px-2 py-2 text-sm text-text-primary ${focusRing}`}
+                className={`bg-bg-card border border-border-strong rounded-md px-2 py-2 text-sm text-text-primary ${focusRing}`}
               >
                 {scripts!.map(s => <option key={s.name} value={s.name}>{s.title}</option>)}
               </select>
             </label>
             <button type="button" onClick={togglePlay} disabled={busy && !playing}
-              className={`inline-flex items-center gap-2 bg-accent-primary hover:bg-sky-400 text-bg-main font-semibold px-4 py-2 rounded-md text-sm disabled:opacity-50 ${focusRing}`}>
+              className={`inline-flex items-center gap-2 bg-accent-primary hover:bg-accent-primary/90 text-bg-main font-semibold px-4 py-2 rounded-md text-sm disabled:opacity-50 ${focusRing}`}>
               {playing ? <Pause className="w-4 h-4" aria-hidden="true" /> : <Play className="w-4 h-4" aria-hidden="true" />}
               <span>{playing ? 'Pause' : finished ? 'Play again' : step === 0 ? 'Play' : 'Resume'}</span>
             </button>
@@ -129,7 +129,7 @@ export const SimulatedLiveCall: React.FC = () => {
             <label className="text-xs text-text-secondary flex items-center gap-2">
               Speed
               <select value={speed} onChange={e => setSpeed(Number(e.target.value))}
-                className={`bg-bg-card border border-border-subtle rounded-md px-2 py-2 text-sm text-text-primary ${focusRing}`}>
+                className={`bg-bg-card border border-border-strong rounded-md px-2 py-2 text-sm text-text-primary ${focusRing}`}>
                 {SPEEDS.map((s, i) => <option key={s.label} value={i}>{s.label}</option>)}
               </select>
             </label>

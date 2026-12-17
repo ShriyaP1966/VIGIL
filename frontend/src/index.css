@@ -2,13 +2,108 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * VIGIL v3.2 "Noir radar" design tokens.
+ * Every colour is an RGB channel triplet so Tailwind can add opacity: rgb(var(--vg-x) / <alpha-value>).
+ * :root is the light theme ("radar paper"); .dark on <html> is the dark theme.
+ * src/theme/contrast.test.ts parses THIS FILE and fails if any text/background pair misses WCAG AA
+ * (4.5:1 for text, 3:1 for UI borders and graph lines), so change a value here and the test re-checks it.
+ */
 :root {
+  color-scheme: light;
+
+  --vg-bg-main: 243 247 240;          /* #F3F7F0 */
+  --vg-bg-sidebar: 232 240 228;       /* #E8F0E4 */
+  --vg-bg-card: 255 255 255;          /* #FFFFFF */
+  --vg-bg-elevated: 227 237 223;      /* #E3EDDF */
+
+  --vg-border-subtle: 201 216 196;    /* #C9D8C4 decorative card edges */
+  --vg-border-strong: 110 135 124;    /* #6E877C form controls and other UI borders (3:1) */
+  --vg-border-focus: 59 95 12;       /* #4D7C0F */
+
+  --vg-accent-primary: 59 95 12; /* #3B5F0C (spec #4D7C0F; darkened so text stays 4.5:1 on its own tint) */
+  --vg-accent-secondary: 12 97 90; /* #0C615A (spec #0F766E) */
+
+  --vg-risk-low: 16 100 48; /* #106430 (spec #15803D) */
+  --vg-risk-elevated: 124 75 5; /* #7C4B05 (spec #A16207) */
+  --vg-risk-high: 151 51 9; /* #973309 (spec #C2410C) */
+  --vg-risk-critical: 163 15 52; /* #A30F34 (spec #BE123C) */
+
+  --vg-text-primary: 11 31 26;        /* #0B1F1A */
+  --vg-text-secondary: 63 90 82;      /* #3F5A52 */
+  --vg-text-muted: 84 111 105; /* #546F69 (spec #55706A) */
+
+  /* Association links: colour AND line style (solid / dashed / dotted / thick) AND a text label. */
+  --vg-link-observed: 59 95 12;      /* lime, solid */
+  --vg-link-candidate: 124 75 5;      /* amber, dashed */
+  --vg-link-disputed: 163 15 52;      /* red, dotted */
+  --vg-link-verified: 12 97 90;     /* mint, thick */
+  --vg-link-rejected: 110 135 124;    /* faded */
+  --vg-link-structural: 115 138 129;  /* identifier mentions */
+  --vg-grid: 201 216 196;             /* graph range rings and dots */
+  --vg-node-entity: 84 111 105;
+  --vg-node-other: 110 135 124;
+
+  /* Tactic labels (transcript highlights, legend, Script DNA). Used as text, so 4.5:1 on every panel. */
+  --vg-tactic-authority: 3 105 161;   /* #0369A1 */
+  --vg-tactic-allegation: 109 40 217; /* #6D28D9 */
+  --vg-tactic-threat: 185 28 28;      /* #B91C1C */
+  --vg-tactic-isolation: 188 63 12; /* #BC3F0C */
+  --vg-tactic-urgency: 133 77 14;     /* #854D0E */
+  --vg-tactic-demand: 190 24 93;      /* #BE185D */
+  --vg-tactic-credential: 15 118 110; /* #0F766E */
+  --vg-tactic-legitimate: 20 122 58; /* #147A3A */
+  --vg-tactic-other: 71 85 105;       /* #475569 */
+}
+
+.dark {
   color-scheme: dark;
+
+  --vg-bg-main: 6 17 15;              /* #06110F */
+  --vg-bg-sidebar: 10 26 23;          /* #0A1A17 */
+  --vg-bg-card: 15 35 31;             /* #0F231F */
+  --vg-bg-elevated: 22 50 44;         /* #16322C */
+
+  --vg-border-subtle: 27 59 52;       /* #1B3B34 decorative card edges */
+  --vg-border-strong: 81 127 115; /* #517F73 */
+  --vg-border-focus: 163 230 53;      /* #A3E635 */
+
+  --vg-accent-primary: 163 230 53;    /* #A3E635 lime */
+  --vg-accent-secondary: 94 234 212;  /* #5EEAD4 mint, analyst-verified */
+
+  --vg-risk-low: 52 211 153;          /* #34D399 */
+  --vg-risk-elevated: 245 185 66;     /* #F5B942 */
+  --vg-risk-high: 251 155 76; /* #FB9B4C (spec #FB923C; lightened for 4.5:1 on its own tint) */
+  --vg-risk-critical: 255 147 147; /* #FF9393 (spec #FF6B6B; lightened for 4.5:1 on its own tint; the disputed LINE keeps #FF6B6B) */
+
+  --vg-text-primary: 230 255 246;     /* #E6FFF6 */
+  --vg-text-secondary: 180 214 202;   /* #B4D6CA */
+  --vg-text-muted: 141 181 168;       /* #8DB5A8 */
+
+  --vg-link-observed: 163 230 53;
+  --vg-link-candidate: 245 185 66;
+  --vg-link-disputed: 255 107 107;
+  --vg-link-verified: 94 234 212;
+  --vg-link-rejected: 110 143 133;
+  --vg-link-structural: 86 126 114;
+  --vg-grid: 27 59 52;
+  --vg-node-entity: 141 181 168;
+  --vg-node-other: 110 143 133;
+
+  --vg-tactic-authority: 125 211 252; /* #7DD3FC */
+  --vg-tactic-allegation: 196 181 253;/* #C4B5FD */
+  --vg-tactic-threat: 255 138 138;    /* #FF8A8A */
+  --vg-tactic-isolation: 253 186 116; /* #FDBA74 */
+  --vg-tactic-urgency: 253 224 71;    /* #FDE047 */
+  --vg-tactic-demand: 249 168 212;    /* #F9A8D4 */
+  --vg-tactic-credential: 94 234 212; /* #5EEAD4 */
+  --vg-tactic-legitimate: 134 239 172;/* #86EFAC */
+  --vg-tactic-other: 180 214 202;     /* #B4D6CA */
 }
 
 body {
   margin: 0;
-  background-color: #0B1020;
-  color: #F8FAFC;
-  font-family: 'Inter', sans-serif;
+  background-color: rgb(var(--vg-bg-main));
+  color: rgb(var(--vg-text-primary));
+  font-family: 'Inter', system-ui, sans-serif;
 }

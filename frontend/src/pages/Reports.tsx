@@ -100,7 +100,7 @@ export const Reports: React.FC = () => {
               <select
                 value={selected ?? ''}
                 onChange={e => setSelected(Number(e.target.value))}
-                className={`w-full bg-bg-main border border-border-subtle rounded-md px-3 py-2 text-sm text-text-primary ${focusRing}`}
+                className={`w-full bg-bg-main border border-border-strong rounded-md px-3 py-2 text-sm text-text-primary ${focusRing}`}
               >
                 {incidents.map(i => <option key={i.id} value={i.id}>{incidentCode(i.id)} · {i.title}</option>)}
               </select>
@@ -108,7 +108,7 @@ export const Reports: React.FC = () => {
             <div className="flex flex-wrap gap-2">
               <button
                 type="button" onClick={() => download('json')} disabled={selected == null || busy !== null}
-                className={`inline-flex items-center gap-2 bg-accent-primary hover:bg-sky-400 text-bg-main font-semibold px-4 py-2 rounded-md text-sm transition-colors disabled:opacity-50 ${focusRing}`}
+                className={`inline-flex items-center gap-2 bg-accent-primary hover:bg-accent-primary/90 text-bg-main font-semibold px-4 py-2 rounded-md text-sm transition-colors disabled:opacity-50 ${focusRing}`}
               >
                 <FileJson className="w-4 h-4" aria-hidden="true" />{busy === 'json' ? 'Saving…' : 'Download JSON'}
               </button>

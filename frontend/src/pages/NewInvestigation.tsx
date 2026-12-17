@@ -144,7 +144,7 @@ export const NewInvestigation: React.FC<NewInvestigationProps> = ({ apiMode, onS
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g., Digital Arrest Call Impersonating Mumbai Cyber Cell"
-            className="w-full bg-bg-main border border-border-subtle rounded-md px-3.5 py-2 text-sm text-text-primary focus:outline-none focus:border-accent-primary"
+            className="w-full bg-bg-main border border-border-strong rounded-md px-3.5 py-2 text-sm text-text-primary focus:outline-none focus:border-accent-primary"
             required
           />
         </div>
@@ -157,7 +157,7 @@ export const NewInvestigation: React.FC<NewInvestigationProps> = ({ apiMode, onS
             <select
               value={sourceChannel}
               onChange={(e) => setSourceChannel(e.target.value)}
-              className="w-full bg-bg-main border border-border-subtle rounded-md px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-accent-primary"
+              className="w-full bg-bg-main border border-border-strong rounded-md px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-accent-primary"
             >
               <option value="call">Phone Call (Transcript)</option>
               <option value="sms">SMS / WhatsApp Message</option>
@@ -173,7 +173,7 @@ export const NewInvestigation: React.FC<NewInvestigationProps> = ({ apiMode, onS
             <select
               value={language}
               onChange={(e) => setLanguage(e.target.value)}
-              className="w-full bg-bg-main border border-border-subtle rounded-md px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-accent-primary"
+              className="w-full bg-bg-main border border-border-strong rounded-md px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-accent-primary"
             >
               <option value="hi-Latn">Hinglish / Romanised Hindi</option>
               <option value="en">English</option>
@@ -190,7 +190,7 @@ export const NewInvestigation: React.FC<NewInvestigationProps> = ({ apiMode, onS
             <select
               value={evidenceType}
               onChange={(e) => setEvidenceType(e.target.value)}
-              className="w-full bg-bg-main border border-border-subtle rounded-md px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-accent-primary"
+              className="w-full bg-bg-main border border-border-strong rounded-md px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-accent-primary"
             >
               <option value="transcript">Transcript with turns</option>
               <option value="message">Pasted text / SMS</option>
@@ -210,7 +210,7 @@ export const NewInvestigation: React.FC<NewInvestigationProps> = ({ apiMode, onS
             onChange={(e) => setText(e.target.value)}
             placeholder="Paste transcript turns, message body, or transaction narrative here..."
             maxLength={MAX_EVIDENCE_CHARS}
-            className="w-full bg-bg-main border border-border-subtle rounded-md p-3.5 text-sm text-text-primary font-mono focus:outline-none focus:border-accent-primary leading-relaxed"
+            className="w-full bg-bg-main border border-border-strong rounded-md p-3.5 text-sm text-text-primary font-mono focus:outline-none focus:border-accent-primary leading-relaxed"
             required
           />
           <div className="flex justify-between items-center text-[11px] text-text-muted mt-1.5">
@@ -223,7 +223,7 @@ export const NewInvestigation: React.FC<NewInvestigationProps> = ({ apiMode, onS
           <button
             type="submit"
             disabled={submitting || !live}
-            className="flex items-center gap-2 bg-accent-primary hover:bg-sky-400 text-bg-main font-semibold px-6 py-2.5 rounded-md text-sm transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 bg-accent-primary hover:bg-accent-primary/90 text-bg-main font-semibold px-6 py-2.5 rounded-md text-sm transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Send className="w-4 h-4" aria-hidden="true" />
             <span>{submitting ? 'Analysing…' : 'Analyse evidence'}</span>

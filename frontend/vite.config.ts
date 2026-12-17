@@ -14,6 +14,8 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
-    globals: true
+    globals: true,
+    // The contrast test reads src/index.css as raw text; Vitest blanks CSS unless it is included here.
+    css: { include: [/index\.css/] }
   }
 });
