@@ -34,8 +34,16 @@ flowchart LR
 ```
 
 Hosting: the frontend is a static build on Vercel (Root Directory `frontend`, SPA rewrite in `frontend/vercel.json`,
-`/api/`, `/demo-data/` and `/assets/` never rewritten). A push to `main` redeploys it. A backend host (Render) was
-planned and is **not set up**; the hosted demo is the static mode.
+`/api/`, `/demo-data/` and `/assets/` never rewritten). A push to `main` redeploys it; the hosted demo is the static mode.
+
+Render (prepared, **not yet deployed**; it needs the owner's sign-in): `render.yaml` at the repository root defines a
+Static Site `vigil-demo` (built from `frontend/` with `npm ci --include=dev && npm run build`, Node pinned, every path
+without a file rewritten to `/index.html`; Render never rewrites a path where a file exists) and an optional free Web
+Service `vigil-backend` (run from the repository root, Python pinned, `/health` check, `SEED_ON_START=true` reseeds the
+nine synthetic incidents into SQLite on the ephemeral disk). The site's backend URL is the build-time variable
+`VITE_API_BASE_URL`; the backend's `FRONTEND_ORIGIN` is a comma-separated list of allowed origins (CORS, no
+credentials). While the backend sleeps or is missing, the probe fails (an `index.html` answer is not JSON) and the site
+shows the precomputed data. Vercel stays until the Render URL is confirmed; see `deployment/DEPLOY.md`.
 
 ## 2. Processing mode
 

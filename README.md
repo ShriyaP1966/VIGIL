@@ -145,7 +145,9 @@ synthetic evidence, accept or reject links, and "Clear all local data". Checks: 
   obfuscated or paraphrased attacks.
 * **Secret redaction is best effort** (spelled-out digits, secrets with no cue word and unusual formats are missed); use
   synthetic data and HTTPS. See [docs/PRIVACY.md](docs/PRIVACY.md).
-* **Deployment:** the public site is static (precomputed data); a hosted backend was not set up. Accessibility was audited
+* **Deployment:** the public site is static (precomputed data); a hosted backend was not set up. A move to Render (static site
+  plus an optional free backend, one `render.yaml`) is prepared and tested locally but not yet deployed; the Vercel link above
+  stays live until it is ([deployment/DEPLOY.md](deployment/DEPLOY.md)). Accessibility was audited
   automatically (contrast, keyboard flow), not with a screen reader. Protecting people during live calls would need telecom or
   mobile-OS integration, which VIGIL does not attempt.
 * **Not a product.** It is a research prototype: no accounts, no access control, no claim of fitness for any real-world use.

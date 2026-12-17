@@ -19,7 +19,7 @@
 | **Phase 6** | UI Completion, Call Simulation, QA | 23 Nov 2026 | ✅ Done as scoped, except the owner's remote-device check; the Render backend was deliberately not deployed. Feature freeze declared. Post-hoc tuning experiment reported separately (EXPERIMENTS.md section 10) | **Final Production Deployment** (Vercel on push; Render deliberately not deployed) |
 | **Phase 7** | Documentation, Video, Fresh-Clone & Submit | 24 Nov 2026 | 🟡 Assistant's items done (README, docs, screenshots, demo script, fresh-clone, history audit, deployed-link script check). The repository is public and the MIT licence is added. Owner's items remain: record the video, phone check, submit | **Deployed Link Public Verification** (script done; phone check pending) |
 | **Phase 8** | Buffer & Emergency Fallback | 25 Nov 2026 | ⚪ Pending | Standby monitoring |
-| **Phase 9** | v3.2 redesign: themes, Noir radar look, devil's advocate review, Script DNA | 17 Dec 2026 | ✅ Done as scoped by the owner; the Accept gate is enforced in the interface, not the API; stretch: rotation time-lapse done, "what breaks this link?" not started | Vercel redeploys on push to `main` |
+| **Phase 9** | v3.2 redesign: themes, Noir radar look, devil's advocate review, Script DNA | 17 Dec 2026 | ✅ Done as scoped by the owner; the Accept gate is enforced in the interface, not the API; stretch: rotation time-lapse done, "what breaks this link?" not started | Vercel redeploys on push to `main`; Render Blueprint ready, not yet deployed (owner sign-in) |
 
 ---
 
@@ -44,7 +44,7 @@
 - [x] Database scaffold: SQLite connection via SQLAlchemy 2, base models.
 - [x] Frontend skeleton: Vite + React + TypeScript + Tailwind CSS with dark enterprise tokens (§12.2).
 - [x] Frontend shell layout: persistent sidebar, top navigation bar, inspector panel, state-based page switching with placeholders. *(No URL router; views are switched in `App.tsx`.)*
-- [x] Deployment scaffold: `deployment/render.yaml`, `deployment/vercel.json`, `deployment/DEPLOY.md`. *(Corrected on 17 Nov: Render must run from the repo root.)*
+- [x] Deployment scaffold: `deployment/render.yaml`, `deployment/vercel.json`, `deployment/DEPLOY.md`. *(Later: `deployment/vercel.json` was replaced by `frontend/vercel.json`, and on 17 Dec 2026 the Blueprint moved to `render.yaml` at the repository root.)* *(Corrected on 17 Nov: Render must run from the repo root.)*
 - [x] Test configuration: pytest + Ruff configured for Python; Vitest configured for React.
 
 #### Done Means Checkpoint
@@ -272,6 +272,12 @@ and results unchanged.
   identifiers and link states change. Computed only from the stored (static demo) or live scenario runs; no media files added.
   Pure step logic unit-tested.
 - [ ] Stretch: "what breaks this link?" — not started (the owner asked to wait).
+- [~] 9.7 Move hosting from Vercel to Render (owner approved 17 Dec 2026). Done and tested locally: backend CORS takes a
+  comma-separated origin list (9.7.1); `render.yaml` at the repository root with the static site and the optional backend, pinned
+  Node and Python, `npm ci`, SPA rewrite, `VITE_API_BASE_URL` and `FRONTEND_ORIGIN` entered in the dashboard, and a test of the
+  Blueprint (9.7.2); `check_deployed.mjs` takes `--url` or `VIGIL_URL` and polls each deep-link refresh for up to 30 s (9.7.3);
+  click-by-click dashboard steps in `deployment/DEPLOY.md` (9.7.4). **Not done:** the Render deployment itself (owner's sign-in),
+  then the Vercel removal, which waits for the owner to confirm the Render URL (list at the end of `deployment/DEPLOY.md`).
 
 #### Done Means Checkpoint
 - [x] Safety invariants I1-I5 unchanged and tested; the review gate only ever sends the ACCEPT decision, and a test shows it never

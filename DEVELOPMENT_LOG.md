@@ -358,3 +358,55 @@ inner columns were too narrow at 1280 px (stage codes wrapped), so they now stac
 lacked its text, which Chromium needs to activate a focused button, so the Play check sends a full key press.
 
 **Not done:** "what breaks this link?" (the owner asked to wait); a check on a real phone.
+
+## Session 12: 17 Dec 2026 — 9.7 Move hosting from Vercel to Render (prepared; not yet deployed)
+
+**Prompt used (summary):** the owner asked to move the public deployment to Render without breaking the app at any step:
+a Render Static Site built from `frontend/` with the precomputed data (works with no backend, deep links through an SPA
+rewrite); an optional free backend web service run from the repository root, seeding the nine synthetic incidents on
+start, SQLite on the ephemeral disk, CORS for the site's origin, `/health`, and the static fallback while it wakes or is
+down; both in one `render.yaml` where Render expects it, the API URL as a build-time variable, `npm ci` and pinned Node and
+Python. Vercel stays (no file, link or badge removed) until the owner confirms the Render URL. The assistant does not sign
+in anywhere; the dashboard steps are written down for the owner.
+
+**Where I stopped / what is left.** Everything that can be done without a Render account is committed and pushed. Left
+for the owner: Step 1 of `deployment/DEPLOY.md` (sign in, New → Blueprint, two values). Left for afterwards, only once the
+owner confirms the Render URL: the Vercel removal as a separate commit (list at the end of `deployment/DEPLOY.md`), the
+README links and badge, and `check_deployed.mjs` against the Render URL.
+
+**Done.**
+- 9.7.1 (`f19b721`): `FRONTEND_ORIGIN` is a comma-separated list of origins (trailing slashes dropped, a bare host gets
+  `https://`, `*` or empty allows any); CORS without credentials. Tests: `backend/tests/test_cors_origins.py`.
+- 9.7.2 (`d3974f1`, `06313c1`): `render.yaml` at the repository root (moved from `deployment/`). Static site `vigil-demo`
+  (`rootDir: frontend`, `npm ci --include=dev && npm run build`, `dist`, `/* → /index.html` rewrite; Render never rewrites
+  a path where a file exists, so assets and demo data are served as files), `NODE_VERSION` 26.8.1, `VITE_API_BASE_URL`
+  entered in the dashboard. Backend `vigil-backend` (free, repository root, `/health`, `PYTHON_VERSION` 3.13.7,
+  `SEED_ON_START=true`, SQLite, `FRONTEND_ORIGIN` entered in the dashboard). `backend/tests/test_render_blueprint.py`
+  (8 tests) checks it, including that every backend variable is a real setting and that the pinned Python matches the test
+  interpreter. `qa_browser.mjs` gained `--host render` (every path without a file answers `index.html` with 200,
+  `/api/v1/health` included, and the app must still choose the precomputed data), `--direct` (the browser calls the backend
+  cross-origin, as on Render) and `--serve-port`.
+  **Mistake, recorded:** `d3974f1` contains only the rename. The `git add` of the moved path failed and its error was
+  hidden by `2>$null`, so nothing else was staged. It was not amended; `06313c1` adds the contents and says why. Errors from
+  `git add` are no longer suppressed.
+- 9.7.3 (`db5d01d`): `scripts/check_deployed.mjs` takes `--url` or `VIGIL_URL` (default: the Vercel site), polls each
+  deep-link refresh for up to 30 s and reports the wait, and judges `/api/v1/health` host-neutrally (only JSON
+  `{"status":"ok"}` counts as a backend). Helpers in `scripts/lib/deploy_check.mjs`, 9 tests (`node --test scripts/lib/`).
+  Against Vercel on 17 Dec it passed 40/40; `/incidents/1` had content after 5.7 s, so the old fixed 1.8 s wait was too short.
+- 9.7.4: `deployment/DEPLOY.md` rewritten with click-by-click Render dashboard steps, the Vercel section kept, and a marked
+  follow-up list for removing Vercel; README, ARCHITECTURE and TASK_TRACKER updated.
+
+**Checks (17 Dec 2026).** `pytest -q` 522 passed; `npm test` 198 passed in 16 files; `npx tsc --noEmit` exit 0; `npm run
+build` passed; `node --test scripts/lib/` 9 passed. Browser QA: static **70/70** dark and light; static with `--host render`
+**71/71** dark and light; live (proxied) **69/69** dark and light; live cross-origin (`--host render --direct`, a build with
+`VITE_API_BASE_URL` set, backend with `SEED_ON_START=true` and `FRONTEND_ORIGIN` set, 9 incidents seeded at start)
+**69/69** dark and light. Earlier in the session, a local Render-style server passed `check_deployed.mjs` 40/40 (deep links
+after 0.1–0.6 s); with the backend stopped, every page loaded from the precomputed data and the badge read "Waking analysis
+server… (precomputed data shown)"; a disallowed origin got no CORS header.
+**Two QA faults, not app faults:** the first batch of live runs shared one backend, and the Settings check erases every
+case, so the later runs started empty (risk filter found 0, no report sections). Each run now gets a freshly seeded
+backend. In that first batch the first run (fresh database) also failed once on "settings: erasing shows a success toast";
+it did not recur in four later runs, and its cause was not found.
+
+**Not done:** the Render deployment (needs the owner's sign-in); the Vercel removal (waits for the owner); a check on a
+real phone; "what breaks this link?" (not started).
