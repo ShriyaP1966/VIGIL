@@ -50,6 +50,9 @@ claims against the demo data).
    playbook alignment grid and the **Script DNA, side by side** of its members. Accept/Reject needs the local app.
 4. **Scenario Lab** ([`/scenarios`](https://vigil-demo-eta.vercel.app/scenarios)). Open "Digital arrest: central-agency impersonation" and drag **Identifier rotation**
    from 0 to 1: the three exact-identifier links disappear and three behaviour-only candidate links remain. Click **Replay**: identical result.
+   Then press **Build the time-lapse** and **Play** (or step with the slider, ←/→ or K): the same five replays as frames, with each
+   incident's Script DNA pinned while the shared identifiers drop out and the solid lines turn dashed. Steps where a replay drew a
+   different synthetic text are outlined, not hidden.
 5. **An incident** ([`/incidents/1`](https://vigil-demo-eta.vercel.app/incidents/1)). Read the **tactic timeline**, the highlighted transcript and the risk ledger, whose
    contributions sum exactly to the score. Its **Script DNA** strip shows the stages in the order they were observed; the
    [Investigations list](https://vigil-demo-eta.vercel.app/incidents) shows one per case.
@@ -74,6 +77,9 @@ claims against the demo data).
 * **Script DNA.** Each incident's playbook stages as a strip of lettered, patterned cells (A authority, L allegation, T threat,
   I isolation, U urgency, D demand, plus C for a credential request), in the order they were observed. Two strips can be aligned side by
   side, with the points where the scripts diverge outlined. It compares script structure only, never who ran a script.
+* **Rotation time-lapse.** In the Scenario Lab, a scenario's five rotation levels play as frames: the script's Script DNA stays pinned
+  while its shared identifiers are swapped out and the links change from observed to candidate. Every frame is a stored (or, locally,
+  live) replay; nothing is interpolated. Keyboard-operable, and not animated under "reduce motion".
 * **Readable in light and dark.** Both themes follow the system setting by default, pass a WCAG AA contrast test computed from the
   colour tokens, and never use colour as the only cue: lines are solid, dashed or dotted and labelled, stages carry letters and patterns,
   and the radar animations stop under "reduce motion".

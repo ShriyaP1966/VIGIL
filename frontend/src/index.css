@@ -172,6 +172,10 @@ h1, h2, h3, h4 {
 .vg-no-transitions, .vg-no-transitions * { transition: none !important; }
 
 /* All motion stops for people who ask for reduced motion (sweeps, echoes, pulses, skeletons, transitions). */
+/* Rotation time-lapse: each step fades in briefly (no animation under reduced motion, see below). */
+@keyframes vg-step-in { from { opacity: 0.35; } to { opacity: 1; } }
+.vg-step-in { animation: vg-step-in 320ms ease-out; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation: none !important;

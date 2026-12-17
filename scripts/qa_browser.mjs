@@ -263,6 +263,46 @@ for (const r of auditRoutes) {
 if (distinct.size) console.log('  failing combinations (ratio, classes):\n   ' + [...distinct].slice(0, 25).join('\n   '));
 check('contrast: no visible text below WCAG AA on the main pages', contrastFailures === 0, contrastFailures ? `${contrastFailures} elements; e.g. ${sample.slice(0, 6).join(' | ')}` : '');
 
+// ---------- Scenario Lab rotation time-lapse ----------
+await goto('/scenarios');
+await waitFor(`!!document.querySelector('nav[aria-label="Scenarios"] button')`);
+await ev(`[...document.querySelectorAll('nav[aria-label="Scenarios"] button')].find(b=>/central-agency/i.test(b.innerText))?.click()`);
+await waitFor(`!!document.querySelector('[data-testid="rotation-timelapse"] button')`);
+await ev(`[...document.querySelectorAll('[data-testid="rotation-timelapse"] button')].find(b=>/Build the time-lapse/.test(b.innerText)).click()`);
+const tlBuilt = await waitFor(`!!document.querySelector('#tl-scrubber')`, 20000);
+const tlText = `document.querySelector('[data-testid="rotation-timelapse"]').innerText`;
+check('time-lapse: builds five steps from the scenario runs', tlBuilt && /Step 1 of 5, rotation 0\.00/.test(await ev(tlText)));
+check('time-lapse: Script DNA is pinned and a differing step is outlined, not hidden',
+  await ev(`!!document.querySelector('[data-testid="rotation-timelapse"] [role=img]') && /Differs at this step/.test(${tlText})`));
+await ev(`[...document.querySelectorAll('[data-testid="rotation-timelapse"] button')].find(b=>b.getAttribute('aria-label')==='Next step').click()`); await sleep(400);
+check('time-lapse: Step moves one step forward', /Step 2 of 5, rotation 0\.25/.test(await ev(tlText)));
+await ev(`document.querySelector('#tl-scrubber').focus()`); await key('End'); await sleep(400);
+check('time-lapse: the scrubber is keyboard-operable (End jumps to the last step)',
+  /Step 5 of 5, rotation 1\.00/.test(await ev(tlText)) && /no identifier shared/.test(await ev(tlText)));
+await key('ArrowLeft'); await sleep(400);
+check('time-lapse: the scrubber steps back with the arrow keys', /Step 4 of 5/.test(await ev(tlText)));
+await ev(`[...document.querySelectorAll('[data-testid="rotation-timelapse"] button')].find(b=>b.getAttribute('aria-label')==='First step').click()`); await sleep(300);
+await ev(`[...document.querySelectorAll('[data-testid="rotation-timelapse"] button')].find(b=>b.getAttribute('aria-label')==='Play the time-lapse').focus()`);
+// A full Enter key press (with its text), which is what activates a focused button.
+await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' });
+await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 }); await sleep(2300);
+const playedTo = await ev(`(${tlText}).match(/Step (\\d) of 5/)?.[1]`);
+check('time-lapse: Play (from the keyboard) advances on its own', Number(playedTo) >= 2, `at step ${playedTo}`);
+await ev(`[...document.querySelectorAll('[data-testid="rotation-timelapse"] button')].find(b=>b.getAttribute('aria-label')==='Pause the time-lapse')?.click()`);
+const pausedAt = await ev(`(${tlText}).match(/Step (\\d) of 5/)?.[1]`); await sleep(2300);
+check('time-lapse: Pause stops it', pausedAt === await ev(`(${tlText}).match(/Step (\\d) of 5/)?.[1]`), `paused at ${pausedAt}`);
+await ev(`[...document.querySelectorAll('[data-testid="rotation-timelapse"] button')].find(b=>b.getAttribute('aria-label')==='Next step').focus()`);
+await key('k', 'KeyK'); await sleep(200);
+check('time-lapse: K inside the panel plays and pauses', await ev(`!![...document.querySelectorAll('[data-testid="rotation-timelapse"] button')].find(b=>b.getAttribute('aria-label')==='Pause the time-lapse')`));
+await key('k', 'KeyK'); await sleep(200);
+await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }); await sleep(200);
+check('time-lapse: the step transition is not animated under reduced motion',
+  await ev(`getComputedStyle(document.querySelector('.vg-step-in')).animationName === 'none'`));
+await ev(`[...document.querySelectorAll('[data-testid="rotation-timelapse"] button')].find(b=>b.getAttribute('aria-label')==='First step').click()`); await sleep(500);
+const tlBad = await ev(AUDIT);
+check('time-lapse: no visible text below WCAG AA (step 1, with a differing strip)', tlBad.length === 0, tlBad.slice(0, 3).map(b => `${b.ratio}:1 "${b.text}"`).join(' | '));
+await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
+
 // ---------- Settings (last: in live mode it erases the data on purpose) ----------
 await goto('/settings');
 const disabled = await ev(`[...document.querySelectorAll('button')].find(b=>/Clear all local data/.test(b.innerText))?.disabled`);

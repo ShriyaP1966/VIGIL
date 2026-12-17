@@ -324,3 +324,37 @@ second against the live backend) was still loading, when the button is disabled;
 "replay differs" if the results ever differ. That was a timing fault in the check, not in the app. `/health` reports 3.2.0.
 
 **Not done:** the stretch options (they need the owner's go-ahead); a check on a real phone.
+
+## Session 11: 17 Dec 2026 — Phase 9 stretch: rotation time-lapse in the Scenario Lab
+
+**Prompt used (summary):** the owner approved one stretch option, the rotation time-lapse: computed only from the existing synthetic
+scenario data, no videos, GIFs or large screenshots, the repository well under 5 MB; Script DNA as the constant strip while the
+identifiers change; keyboard-operable (scrubber, play/pause, step), reduced motion respected, static demo and both themes; existing
+wording and safety rules kept; unit tests for the pure time-step logic. "What breaks this link?" not to be started. The session was cut
+off once before committing; it was resumed from the uncommitted files after checking them (types, tests and build were sound, nothing
+was discarded).
+
+**Done.** `frontend/src/components/timelapse/timelapse.ts` builds the time-lapse from the five scenario runs at rotation 0, 0.25, 0.5,
+0.75 and 1 (the stored files in the hosted demo, the live API locally) and holds the playback state machine (play, pause, step,
+first, last, seek, timer tick; stepping pauses; play stops at the last step). `RotationTimelapse.tsx` shows per step: each incident's
+pinned Script DNA, the shared identifiers (new ones and ones no longer shared marked in words), every incident pair with the graph's
+line style and its status (and what it was at the previous step), and the four counts. Keyboard: native buttons and a range scrubber;
+inside the panel K plays or pauses, ← and → step, Home and End jump. A 320 ms fade between steps is off under "reduce motion", and
+playback is slower there (3.2 s instead of 1.8 s per step). No data shape changed, so the static demo data was not regenerated; no
+image was added.
+
+**Finding stated in the interface.** Rotation also changes which synthetic texts the frozen generator draws, so an incident's stages
+are not identical at every step: in the central-agency scenario INC 2 and 3 hold fewer stages at rotation 0 and 0.25 (5 of the 20
+scenario-steps across the four rotation scenarios differ). The pinned strip is each incident's most frequent stages across the five
+steps; a differing step is outlined and described ("this replay's synthetic text holds A-L, not A-L-T-I-U-D"), never hidden. The
+generator was not changed (the experiments are pre-registered against it).
+
+**Checks (17 Dec 2026).** `pytest -q` 501 passed; `npm test` 198 passed in 16 files (16 new time-lapse tests, run against the stored
+demo scenarios); `tsc` and `npm run build` passed; browser QA **70 of 70** in the hosted static mode in dark and in light, and
+**69 of 69** in live mode in dark and in light against a freshly seeded scratch database. The ten new QA checks: five steps built,
+pinned DNA with a differing step outlined, Step, the scrubber's End and ← keys, Play from the keyboard advances, Pause stops, K
+toggles, no step animation under emulated reduced motion, and WCAG AA text contrast on the panel. Found and fixed: the panel's two
+inner columns were too narrow at 1280 px (stage codes wrapped), so they now stack below 1536 px; the QA harness's Enter key event
+lacked its text, which Chromium needs to activate a focused button, so the Play check sends a full key press.
+
+**Not done:** "what breaks this link?" (the owner asked to wait); a check on a real phone.

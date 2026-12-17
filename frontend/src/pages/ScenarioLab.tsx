@@ -9,6 +9,7 @@ import {
   CATEGORY_LABEL, checkTone, expectationSummary, formatActual, groupByCategory, sameResult,
 } from './scenario_view';
 import { BAND_TEXT } from './simulation_view';
+import { RotationTimelapse } from '../components/timelapse/RotationTimelapse';
 
 const focusRing = 'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary';
 const TONE: Record<string, string> = {
@@ -176,6 +177,8 @@ export const ScenarioLab: React.FC<{ apiMode: ApiMode }> = ({ apiMode }) => {
                 )}
               </div>
             )}
+
+            {info?.rotation_adjustable && <RotationTimelapse scenario={info.name} title={info.title} />}
 
             {loading && !run ? <Skeleton rows={3} label="Running the scenario" /> : run && (
               <div className="space-y-4" aria-busy={loading}>

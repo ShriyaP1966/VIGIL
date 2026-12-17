@@ -19,7 +19,7 @@
 | **Phase 6** | UI Completion, Call Simulation, QA | 23 Nov 2026 | ✅ Done as scoped, except the owner's remote-device check; the Render backend was deliberately not deployed. Feature freeze declared. Post-hoc tuning experiment reported separately (EXPERIMENTS.md section 10) | **Final Production Deployment** (Vercel on push; Render deliberately not deployed) |
 | **Phase 7** | Documentation, Video, Fresh-Clone & Submit | 24 Nov 2026 | 🟡 Assistant's items done (README, docs, screenshots, demo script, fresh-clone, history audit, deployed-link script check). The repository is public and the MIT licence is added. Owner's items remain: record the video, phone check, submit | **Deployed Link Public Verification** (script done; phone check pending) |
 | **Phase 8** | Buffer & Emergency Fallback | 25 Nov 2026 | ⚪ Pending | Standby monitoring |
-| **Phase 9** | v3.2 redesign: themes, Noir radar look, devil's advocate review, Script DNA | 17 Dec 2026 | ✅ Done as scoped by the owner; the Accept gate is enforced in the interface, not the API; stretch options not started | Vercel redeploys on push to `main` |
+| **Phase 9** | v3.2 redesign: themes, Noir radar look, devil's advocate review, Script DNA | 17 Dec 2026 | ✅ Done as scoped by the owner; the Accept gate is enforced in the interface, not the API; stretch: rotation time-lapse done, "what breaks this link?" not started | Vercel redeploys on push to `main` |
 
 ---
 
@@ -267,7 +267,11 @@ and results unchanged.
   facts on the record; locked until every item is opened, then a required one-line reason saved as the review note; "No
   counter-evidence rule fired. That does not mean none exists." when none fired; read-only (still shown) in the hosted demo.
 - [x] 9.5 Version 3.2.0 (badge, `package.json`, `/health`), README (themes, new features, tour), the eight screenshots in both themes.
-- [ ] Stretch options: not started (they need the owner's go-ahead).
+- [x] Stretch: rotation time-lapse in the Scenario Lab (owner approved 17 Dec 2026). The five rotation replays of a scenario play as
+  frames (scrubber, play/pause, step; keyboard-operable; not animated under "reduce motion"), with Script DNA pinned while the shared
+  identifiers and link states change. Computed only from the stored (static demo) or live scenario runs; no media files added.
+  Pure step logic unit-tested.
+- [ ] Stretch: "what breaks this link?" — not started (the owner asked to wait).
 
 #### Done Means Checkpoint
 - [x] Safety invariants I1-I5 unchanged and tested; the review gate only ever sends the ACCEPT decision, and a test shows it never
