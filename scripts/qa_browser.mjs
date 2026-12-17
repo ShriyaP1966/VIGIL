@@ -8,6 +8,11 @@
 // the main interactions work, the core workflow is reachable by keyboard alone with a visible focus ring, and a text
 // contrast audit (WCAG AA 4.5:1, 3:1 for large text) finds no failing visible text. Exits 1 on any failure.
 // --theme stores that theme before every page load (default: dark) and checks the page really shows it.
+// --host vercel|render: how the static host answers a path with no file. vercel (default): /api/, /assets/ and
+// /demo-data/ give 404, everything else index.html. render: every path with no file gives index.html with 200,
+// /api/v1/health included (Render's "/* -> /index.html" rewrite), so the app must still detect that no backend is there.
+// --direct (with --backend): do not proxy /api; the build must already point at the backend (VITE_API_BASE_URL), so the
+// browser calls it cross-origin, as on Render. --serve-port fixes the site's port (the backend's CORS list must allow it).
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,15 +24,20 @@ const edgeExe = arg('edge');
 const profile = arg('profile');
 const backend = arg('backend', '');
 const port = Number(arg('port', '9444'));
+const HOST = arg('host', 'vercel');
+if (!['vercel', 'render'].includes(HOST)) throw new Error('--host must be vercel or render');
+const DIRECT = process.argv.includes('--direct');
+if (DIRECT && !process.argv.includes('--backend')) throw new Error('--direct needs --backend <url>');
+const servePort = Number(arg('serve-port', '0'));
 const THEME = arg('theme', 'dark');
 if (!['light', 'dark'].includes(THEME)) throw new Error('--theme must be light or dark');
-const MODE = (backend ? 'live' : 'static') + '/' + THEME;
+const MODE = (backend ? 'live' : 'static') + '/' + THEME + (HOST === 'render' ? '/render' : '') + (DIRECT ? '/direct' : '');
 const LIVE = !!backend;
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.csv': 'text/csv', '.svg': 'image/svg+xml', '.png': 'image/png' };
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
-  if (url.pathname.startsWith('/api/')) {
+  if (url.pathname.startsWith('/api/') && (HOST === 'vercel' || (backend && !DIRECT))) {
     if (!backend) { res.writeHead(404); return res.end('not found'); }
     try {
       const body = ['POST', 'PUT', 'DELETE'].includes(req.method) ? Buffer.concat(await req.toArray()) : undefined;
@@ -41,11 +51,11 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, { 'content-type': MIME[path.extname(file)] || 'application/octet-stream' });
     return fs.createReadStream(file).pipe(res);
   }
-  if (/^\/(demo-data|assets)\//.test(url.pathname)) { res.writeHead(404); return res.end('not found'); }
+  if (HOST === 'vercel' && /^\/(demo-data|assets)\//.test(url.pathname)) { res.writeHead(404); return res.end('not found'); }
   res.writeHead(200, { 'content-type': 'text/html' });
   fs.createReadStream(path.join(dist, 'index.html')).pipe(res);
 });
-await new Promise(r => server.listen(0, '127.0.0.1', r));
+await new Promise(r => server.listen(servePort, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}`;
 
 const edge = spawn(edgeExe, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', '--disable-gpu', 'about:blank'], { stdio: 'ignore' });
@@ -98,6 +108,15 @@ for (const [w, h, tag] of [[1280, 800, 'desktop'], [390, 844, 'phone']]) {
   }
 }
 await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+
+// ---------- Render-style host: /api/v1/health answers index.html, yet the app must stay in the static mode ----------
+if (HOST === 'render' && !backend) {
+  await goto('/');
+  const h = await ev(`fetch('/api/v1/health').then(async r => r.status + ' ' + (r.headers.get('content-type') || '') + ' ' + (await r.text()).slice(0, 15)).catch(e => 'error ' + e)`);
+  await waitFor(`!!document.querySelector('header [title^="Hosted demo"]')`, 8000);
+  check('render host: /api/v1/health answers HTML (SPA rewrite), and the app still uses the precomputed data',
+    /^200 text\/html/.test(h) && await ev(`!!document.querySelector('header [title^="Hosted demo"]')`), h);
+}
 
 // ---------- theme ----------
 await goto('/');

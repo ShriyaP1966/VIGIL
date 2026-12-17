@@ -1,30 +1,61 @@
-# Render free web service for the OPTIONAL live backend (blueprint §14).
-# The public site never depends on this service: when it is asleep the frontend uses precomputed data.
-# The service runs from the REPOSITORY ROOT because the code imports `backend.*` and `ai_engine.*`.
+# Render Blueprint for VIGIL (Dashboard: New > Blueprint, repo ShriyaP1966/VIGIL, Blueprint path: render.yaml).
+# Two services. Only the static site is needed for the public demo; the backend is optional.
+#
+# 1. vigil-demo: static site (free, never sleeps). Built from frontend/ with the precomputed synthetic data, so every
+#    page works with no backend. While the backend is waking or down, the app shows the precomputed data and says so.
+# 2. vigil-backend: OPTIONAL FastAPI web service (free; sleeps after 15 idle minutes, about a minute to wake;
+#    ephemeral disk, so the nine synthetic incidents are seeded again on every start).
+#
+# Versions are pinned to the ones the tests and builds were verified with (see backend/tests/test_render_blueprint.py).
+# Values marked "sync: false" are entered in the Render dashboard; see deployment/DEPLOY.md, step by step.
 services:
   - type: web
-    name: vigil-backend
+    runtime: static
+    name: vigil-demo
+    branch: main
+    rootDir: frontend
+    # --include=dev: the build tools (Vite, TypeScript, Tailwind) are devDependencies.
+    buildCommand: npm ci --include=dev && npm run build
+    staticPublishPath: dist
+    # Single-page app: every path that is not a real file (deep links such as /graph?assoc=1, /scenarios,
+    # /incidents/1) is answered with index.html. Render never rewrites a path where a file exists, so /assets/*
+    # and /demo-data/* are always served as files.
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: NODE_VERSION
+        value: 26.8.1
+      # Build-time: the optional backend's public URL, https and no trailing slash (for example
+      # https://vigil-backend.onrender.com). Empty, wrong or asleep: the site uses the precomputed data.
+      - key: VITE_API_BASE_URL
+        sync: false
+
+  - type: web
     runtime: python
-    region: oregon
+    name: vigil-backend
     plan: free
     branch: main
+    # Runs from the REPOSITORY ROOT: the code imports backend.* and ai_engine.*.
     buildCommand: pip install -r backend/requirements.txt
     startCommand: uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     envVars:
       - key: PYTHON_VERSION
-        value: 3.11.9
+        value: 3.13.7
       - key: APP_MODE
         value: offline
+      # SQLite on the ephemeral disk: lost on every restart, redeploy or spin-down, then reseeded.
       - key: DATABASE_URL
         value: sqlite:///./vigil.db
+      - key: SEED_ON_START
+        value: "true"
       - key: T_CANDIDATE
         value: "0.75"
       - key: LOG_LEVEL
         value: INFO
-      # The disk is ephemeral: seed the synthetic demo incidents on every cold start.
-      - key: SEED_ON_START
-        value: "true"
-      # Set to the exact Vercel/Netlify site origin (no trailing slash) in the Render dashboard.
+      # Comma-separated site origins allowed to call the API, https and no trailing slash, for example
+      # https://vigil-demo.onrender.com,https://vigil-demo-eta.vercel.app
       - key: FRONTEND_ORIGIN
         sync: false
