@@ -5,6 +5,7 @@ import type { CampaignDetail, CampaignLink, CampaignListItem, ReviewDecision } f
 import { FindingCard } from '../components/counterevidence/FindingCard';
 import { SEVERITY_LABEL, severityTone } from '../components/counterevidence/finding_view';
 import { ReviewControls } from '../components/review/ReviewControls';
+import { caseAgainstHypothesis } from '../components/review/devils_advocate';
 import { alignmentRows, stageChips } from '../components/tactics/segments';
 import { basisLabel, basisTone, confidencePct, linkSummary, statusTone } from '../components/campaigns/campaign_view';
 import { RiskBlip } from '../components/ui/RiskBlip';
@@ -347,7 +348,7 @@ export const Campaigns: React.FC<CampaignsProps> = ({
 
                 <div className="bg-bg-card border border-border-subtle rounded-lg p-5">
                   <ReviewControls subject="hypothesis" state={detail.review.state} history={detail.review.history}
-                                  canReview={canReview} onReview={review} />
+                                  canReview={canReview} caseAgainst={caseAgainstHypothesis(detail)} onReview={review} />
                 </div>
               </>
             )}

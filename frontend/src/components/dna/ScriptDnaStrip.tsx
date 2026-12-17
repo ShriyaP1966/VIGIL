@@ -28,7 +28,7 @@ export const DnaCell: React.FC<{ info: DnaStageInfo | null; size?: 'sm' | 'md'; 
     title={title ?? info?.name ?? 'no stage here'}
     className={`relative inline-flex items-center justify-center shrink-0 rounded-[4px] border bg-bg-card ${SIZES[size]} ${
       info ? '' : 'border-dashed border-border-strong'} ${diverges ? 'outline outline-2 outline-offset-1 outline-dashed outline-risk-elevated' : ''}`}
-    style={info ? { borderColor: cssVar(info.token), ...patternStyle(info.pattern, info.token) } : undefined}
+    style={info ? { borderColor: cssVar(info.tone), ...patternStyle(info.pattern, info.tone) } : undefined}
     aria-hidden="true"
   >
     {info ? (

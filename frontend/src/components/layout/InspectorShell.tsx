@@ -5,6 +5,7 @@ import { ReviewControls } from '../review/ReviewControls';
 import { FindingCard } from '../counterevidence/FindingCard';
 import { acceptedWithFindingsText, confidenceLine, disputeText, sortFindings } from '../counterevidence/finding_view';
 import { LinkDna } from '../dna/LinkDna';
+import { caseAgainstLink } from '../review/devils_advocate';
 
 interface InspectorShellProps {
   association: AssociationInspectorData | null;
@@ -215,6 +216,7 @@ const AssociationPanel: React.FC<{
       state={data.review.state}
       history={data.review.history}
       canReview={canReview}
+      caseAgainst={caseAgainstLink(data)}
       onReview={onReview}
     />
   </>

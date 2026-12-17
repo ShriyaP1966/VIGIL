@@ -13,23 +13,23 @@ export type DnaPattern = 'solid' | 'diagonal' | 'cross' | 'dots' | 'horizontal' 
 export interface DnaStageInfo {
   letter: string;          // readable without colour
   name: string;
-  token: string;           // CSS-variable colour token (light and dark values in src/index.css)
+  tone: string;            // CSS-variable colour token (light and dark values in src/index.css)
   pattern: DnaPattern;     // readable without colour
 }
 
 /** Canonical playbook order. Each stage has its own letter, pattern and colour, so the strip never relies on colour. */
 export const DNA_STAGES: Record<DnaStage, DnaStageInfo> = {
-  AUTHORITY: { letter: 'A', name: 'Authority claim', token: 'tactic-authority', pattern: 'solid' },
-  ALLEGATION: { letter: 'L', name: 'Allegation', token: 'tactic-allegation', pattern: 'diagonal' },
-  THREAT: { letter: 'T', name: 'Threat', token: 'tactic-threat', pattern: 'cross' },
-  ISOLATION: { letter: 'I', name: 'Isolation', token: 'tactic-isolation', pattern: 'dots' },
-  URGENCY: { letter: 'U', name: 'Urgency', token: 'tactic-urgency', pattern: 'horizontal' },
-  DEMAND: { letter: 'D', name: 'Payment demand', token: 'tactic-demand', pattern: 'vertical' },
+  AUTHORITY: { letter: 'A', name: 'Authority claim', tone: 'tactic-authority', pattern: 'solid' },
+  ALLEGATION: { letter: 'L', name: 'Allegation', tone: 'tactic-allegation', pattern: 'diagonal' },
+  THREAT: { letter: 'T', name: 'Threat', tone: 'tactic-threat', pattern: 'cross' },
+  ISOLATION: { letter: 'I', name: 'Isolation', tone: 'tactic-isolation', pattern: 'dots' },
+  URGENCY: { letter: 'U', name: 'Urgency', tone: 'tactic-urgency', pattern: 'horizontal' },
+  DEMAND: { letter: 'D', name: 'Payment demand', tone: 'tactic-demand', pattern: 'vertical' },
 };
 export const CANONICAL_ORDER = Object.keys(DNA_STAGES) as DnaStage[];
 
 /** The credential request is a parallel branch: the pipeline stores THAT it happened, not where in the order. */
-export const CREDENTIAL_INFO: DnaStageInfo = { letter: 'C', name: 'Credential request', token: 'tactic-credential', pattern: 'checker' };
+export const CREDENTIAL_INFO: DnaStageInfo = { letter: 'C', name: 'Credential request', tone: 'tactic-credential', pattern: 'checker' };
 
 export interface DnaStrand extends DnaStageInfo {
   stage: DnaStage;

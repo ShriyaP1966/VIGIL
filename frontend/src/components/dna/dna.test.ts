@@ -34,7 +34,7 @@ describe('scriptDna', () => {
     const all = [...CANONICAL_ORDER.map(s => DNA_STAGES[s]), CREDENTIAL_INFO];
     expect(new Set(all.map(s => s.letter)).size).toBe(all.length);
     expect(new Set(all.map(s => s.pattern)).size).toBe(all.length);
-    expect(new Set(all.map(s => s.token)).size).toBe(all.length);
+    expect(new Set(all.map(s => s.tone)).size).toBe(all.length);
   });
 
   it('describes a strip in words for screen readers', () => {

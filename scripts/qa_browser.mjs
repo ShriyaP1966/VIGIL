@@ -204,6 +204,30 @@ if (!LIVE) {
   check('keyboard: Escape closes the inspector', await ev(`!document.querySelector('aside[aria-label="Evidence inspector"]')`));
 }
 
+// ---------- devil's advocate review before Accept (association 2 is a candidate link with stored findings) ----------
+await goto('/graph?assoc=2');
+await waitFor(`!!document.querySelector('aside[aria-label="Evidence inspector"] section[aria-label="Analyst review"]')`);
+const reviewText = `document.querySelector('aside section[aria-label="Analyst review"]')?.innerText || ''`;
+const btnBy = re => `[...document.querySelectorAll('aside section[aria-label="Analyst review"] button')].find(b=>${re}.test(b.innerText.trim()))`;
+if (!LIVE) {
+  check('review: the case against is shown in the hosted demo, read-only',
+    await ev(`!!document.querySelector('aside [data-testid="case-against"] li') && /read-only/.test(${reviewText}) && !${btnBy('/^Accept/')} && !${btnBy('/Record acceptance/')}`));
+  await ev(`document.querySelector('aside [data-testid="case-against"] li button').click()`); await sleep(300);
+  check('review: an item of the case against opens to show the stored explanation', await ev(`/Counter-evidence rule|From the stored record/.test(${reviewText})`));
+} else {
+  await ev(`${btnBy('/^Accept/')}.click()`); await sleep(400);
+  check('review: Accept first opens "The case against this"', /The case against this/i.test(await ev(reviewText)));
+  check('review: acceptance is locked while items are unopened', await ev(`${btnBy('/Record acceptance/')}.disabled === true`));
+  const rows = await ev(`document.querySelectorAll('aside [data-testid="case-against"] li button').length`);
+  for (let i = 0; i < rows; i++) { await ev(`document.querySelectorAll('aside [data-testid="case-against"] li button')[${i}].click()`); await sleep(200); }
+  check('review: still locked with every item opened but no reason', await ev(`${btnBy('/Record acceptance/')}.disabled === true`));
+  await ev(`document.querySelector('aside section[aria-label="Analyst review"] input[type=text]').focus()`);
+  await send('Input.insertText', { text: 'QA: shared script checked by hand' }); await sleep(300);
+  check('review: unlocked once every item is opened and a reason is given', await ev(`${btnBy('/Record acceptance/')}.disabled === false`));
+  await ev(`${btnBy('/Record acceptance/')}.click()`);
+  check('review: the reason is saved as the review note', await waitFor(`/Accepted anyway after opening all .*QA: shared script checked by hand/.test(${reviewText})`, 8000));
+}
+
 // ---------- contrast audit (WCAG AA) ----------
 const AUDIT = `(()=>{
   const parse = c => { const m = c.match(/rgba?\\(([^)]+)\\)/); if(!m) return null; const p=m[1].split(/[ ,\\/]+/).filter(Boolean).map(Number); return {r:p[0],g:p[1],b:p[2],a:p[3]===undefined?1:p[3]}; };
@@ -224,7 +248,7 @@ const AUDIT = `(()=>{
     if(ratio < (large?3:4.5)) bad.push({ratio:+ratio.toFixed(2), text:t.slice(0,40), cls:(el.className||'').toString().slice(0,60)});
   }
   return bad; })()`;
-const auditRoutes = ['/', '/incidents', '/graph', '/campaigns', '/scenarios', '/simulated-call', '/reports', '/settings', '/incidents/1'];
+const auditRoutes = ['/', '/incidents', '/graph', '/graph?assoc=2', '/campaigns', '/scenarios', '/simulated-call', '/reports', '/settings', '/incidents/1'];
 let contrastFailures = 0; const sample = []; const distinct = new Set();
 for (const r of auditRoutes) {
   await goto(r);
