@@ -2,7 +2,7 @@ from fastapi import FastAPI, Depends, Query, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 
-from backend.app.core.config import settings
+from backend.app.core.config import cors_origins, settings
 from contextlib import asynccontextmanager
 from backend.app.core.database import engine, Base, get_db, SessionLocal
 from backend.app.services.seed_service import seed_session
@@ -48,7 +48,7 @@ app.add_exception_handler(Exception, generic_exception_handler)
 app.add_middleware(RequestIDMiddleware)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"] if settings.FRONTEND_ORIGIN == "*" else [settings.FRONTEND_ORIGIN],
+    allow_origins=cors_origins(settings.FRONTEND_ORIGIN),
     allow_credentials=False,  # no cookies/auth in the MVP; "*" origins are invalid with credentials
     allow_methods=["*"],
     allow_headers=["*"],

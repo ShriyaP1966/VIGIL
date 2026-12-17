@@ -1,7 +1,8 @@
 """Synthetic seed incidents for the Phase 1 vertical slice (blueprint §15).
 
-Three synthetic incidents: two share the exact UPI handle 'verify-cbi@okhdfcbank' (expect one
-OBSERVED_MATCH), the third is a genuine bank notification that must stay unlinked.
+Nine synthetic incidents (the same nine as the hosted demo data). The first three are the Phase 1 slice: two share the
+exact UPI handle 'verify-cbi@okhdfcbank' (expect one OBSERVED_MATCH), the third is a genuine bank notification that must
+stay unlinked.
 Used by scripts/seed_demo.py, scripts/export_static_demo.py and optional startup seeding
 (SEED_ON_START=true) for hosts with an ephemeral disk such as Render's free tier.
 """
