@@ -1,13 +1,18 @@
-// Final check of the DEPLOYED site (default: the live Vercel demo) in headless Edge/Chrome, no dependencies:
-// deep links and refresh, mobile layout (no sideways scroll, drawer closed by default), the synthetic-data labelling,
-// no console errors on any route, and the static-first behaviour (the site works with no backend).
+// Final check of a DEPLOYED site in headless Edge/Chrome, no dependencies: deep links and refresh, mobile layout (no
+// sideways scroll, drawer closed by default), the synthetic-data labelling, no console errors on any route, and the
+// static-first behaviour (the site works with no backend). Works for any static host (Vercel, Render).
 //
-//   node scripts/check_deployed.mjs --edge "<msedge.exe>" --profile <empty temp dir> [--url https://vigil-demo-eta.vercel.app]
+//   node scripts/check_deployed.mjs --edge "<msedge.exe>" --profile <empty temp dir> [--url <site>]
+//   VIGIL_URL=<site> node scripts/check_deployed.mjs --edge "<msedge.exe>" --profile <empty temp dir>
+// The site is --url, else the VIGIL_URL environment variable, else the Vercel demo (scripts/lib/deploy_check.mjs).
+// A deep link may take a while to render right after a fresh deploy (cold CDN): each refresh check polls for up to
+// 30 s and reports how long it waited.
 // This does NOT replace a check from a real phone on cellular data in a private window (done by the owner).
 import { spawn } from 'node:child_process';
+import { formatWait, looksLikeLiveHealth, pollUntil, resolveBaseUrl } from './lib/deploy_check.mjs';
 
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : d; };
-const base = arg('url', 'https://vigil-demo-eta.vercel.app').replace(/\/$/, '');
+const base = resolveBaseUrl(process.argv, process.env);
 const edgeExe = arg('edge'); const profile = arg('profile'); const port = Number(arg('port', '9666'));
 
 const edge = spawn(edgeExe, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', '--disable-gpu', 'about:blank'], { stdio: 'ignore' });
@@ -61,15 +66,20 @@ check('phone: tapping a link navigates and closes the drawer', (await ev('locati
 // deep links and refresh keep the page
 await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
 for (const [p, expect] of [['/campaigns/1', /Playbook alignment|Campaign/i], ['/incidents/1', /Digital Arrest|Tactic/i], ['/scenarios', /Scenario Lab/], ['/simulated-call', /Simulation/], ['/reports', /Investigation Reports/], ['/graph?assoc=1', /Evidence|OBSERVED/i]]) {
-  await goto(p); await send('Page.reload'); await sleep(1800);
-  const where = await ev('location.pathname + location.search');
-  check(`deep link ${p} survives a refresh`, where === p && expect.test(await ev('document.body.innerText')), where);
+  await goto(p); await send('Page.reload');
+  const r = await pollUntil(async () => {
+    const where = await ev('location.pathname + location.search');
+    return where === p && expect.test(await ev('document.body.innerText')) ? where : false;
+  }, { timeoutMs: 30000, intervalMs: 500 });
+  const where = await ev('location.pathname + location.search').catch(() => '?');
+  check(`deep link ${p} survives a refresh`, r.ok, `${where}, content after ${formatWait(r.waitedMs)}${r.ok ? '' : ' (gave up)'}`);
 }
 // content and static-first behaviour
 await goto('/simulated-call');
 check('simulated call shows the "does not intercept or listen to real calls" notice', /does not intercept or listen to real calls/.test(await ev('document.body.innerText')));
-const health = await ev(`fetch('/api/v1/health').then(r => r.status).catch(() => 0)`);
-check('no backend is needed: /api/v1/health is not served, yet every page works from precomputed data', health === 404, `status ${health}`);
+const health = await ev(`fetch('/api/v1/health').then(async r => ({ status: r.status, contentType: r.headers.get('content-type') || '', body: (await r.text()).slice(0, 200) })).catch(() => ({ status: 0 }))`);
+check('no backend is needed: the site itself serves no API health, yet every page works from precomputed data',
+  !looksLikeLiveHealth(health), `/api/v1/health answered ${health.status} ${health.contentType.split(';')[0]}`);
 const data = await ev(`Promise.all(['incidents.json','scenarios.json','simulations.json','report_1.csv'].map(f => fetch('/demo-data/'+f).then(r => r.status)))`);
 check('precomputed data files are served', data.every(s => s === 200), JSON.stringify(data));
 
