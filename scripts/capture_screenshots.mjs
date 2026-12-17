@@ -3,6 +3,8 @@
 // otherwise JPEG at a lower quality).
 //
 //   node scripts/capture_screenshots.mjs --edge "<msedge.exe>" --profile <empty temp dir> [--url https://vigil-demo-eta.vercel.app] [--out docs/screenshots]
+//        [--theme dark|light] [--suffix -light] [--only 01-overview,03-graph-and-evidence-inspector]
+// --theme stores the theme before every page load; --suffix is added to every file name; --only limits the shots.
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
@@ -12,6 +14,9 @@ const base = arg('url', 'https://vigil-demo-eta.vercel.app').replace(/\/$/, '');
 const out = path.resolve(arg('out', 'docs/screenshots'));
 const edgeExe = arg('edge'); const profile = arg('profile'); const port = Number(arg('port', '9555'));
 const MAX = 200_000;
+const THEME = arg('theme', 'dark');
+const SUFFIX = arg('suffix', '');
+const ONLY = arg('only', '') ? new Set(arg('only').split(',')) : null;
 fs.mkdirSync(out, { recursive: true });
 
 const edge = spawn(edgeExe, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', '--disable-gpu', 'about:blank'], { stdio: 'ignore' });
@@ -32,6 +37,8 @@ const goto = async (p) => { await send('Page.navigate', { url: base + p }); awai
 const click = (sel) => ev(`(()=>{const e=document.querySelector(${JSON.stringify(sel)}); if(!e) return false; e.click(); return true;})()`);
 
 async function shoot(name, w, h, mobile = false) {
+  if (ONLY && !ONLY.has(name)) return true;
+  name = name + SUFFIX;
   await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile });
   await sleep(400);
   let png = Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).result.data, 'base64');
@@ -49,6 +56,8 @@ async function shoot(name, w, h, mobile = false) {
 }
 
 await send('Page.enable'); await send('Runtime.enable');
+await send('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.setItem('vigil-theme', ${JSON.stringify(THEME)}); } catch (e) {}` });
+const want = (...names) => !ONLY || names.some(n => ONLY.has(n));
 let ok = true;
 await goto('/');                                  ok &= await shoot('01-overview', 1280, 800);
 await goto('/incidents/1');                       ok &= await shoot('02-investigation-detail', 1280, 900);
@@ -64,8 +73,14 @@ for (let i = 0; i < 5; i++) { await click('button:has(svg.lucide-skip-forward)')
                                                   ok &= await shoot('06-simulated-call-injection', 1280, 1000);
 await goto('/reports'); await waitFor(`/1. Observed facts/.test(document.body.innerText)`);
                                                   ok &= await shoot('07-report', 1280, 1000);
-await goto('/incidents'); await click('button[aria-label="Open navigation menu"]'); await sleep(600);
+if (want('08-mobile-drawer')) {
+  await goto('/incidents'); await click('button[aria-label="Open navigation menu"]'); await sleep(600);
                                                   ok &= await shoot('08-mobile-drawer', 390, 844, true);
+}
+if (want('09-graph-mobile')) {
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await goto('/graph'); await sleep(1500);         ok &= await shoot('09-graph-mobile', 390, 844, true);
+}
 
 await send('Browser.close').catch(() => {});
 ws.close();

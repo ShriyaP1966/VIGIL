@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  buildFlowElements, associationIdOf, edgeLabel, edgeVisual, incidentsMentioning, layoutNodes, nodeKind,
+  buildFlowElements, associationIdOf, edgeLabel, edgeVisual, incidentsMentioning, layoutNodes, nodeCentreX, nodeKind, NODE_WIDTH, NODE_HEIGHT, chooseRowWidth, layoutBounds, filterIdentifiers,
 } from './graph_layout';
 import type { GraphData } from '../../types';
 
@@ -87,9 +87,79 @@ describe('graph layout and edge semantics', () => {
   it('places an identifier shared by two incidents above and between them, and a private one below its incident', () => {
     const nodes = layoutNodes(graph);
     const byId = Object.fromEntries(nodes.map(n => [n.id, n.position]));
+    const cx = Object.fromEntries(nodes.map(n => [n.id, nodeCentreX(n)]));
     expect(byId.entity_1.y).toBeLessThan(byId.incident_1.y);
-    expect(byId.entity_1.x).toBeCloseTo((byId.incident_1.x + byId.incident_2.x) / 2);
+    expect(cx.entity_1).toBeCloseTo((cx.incident_1 + cx.incident_2) / 2);
     expect(byId.entity_2.y).toBeGreaterThan(byId.incident_1.y);
+    expect(cx.entity_2).toBeCloseTo(cx.incident_1);
+  });
+
+  // A larger graph shaped like the hosted demo: four link clusters and one identifier shared across clusters.
+  const big: GraphData = (() => {
+    const nodes: GraphData['nodes'] = [];
+    const edges: GraphData['edges'] = [];
+    for (let i = 1; i <= 9; i++) nodes.push({ id: `incident_${i}`, type: 'incident', label: `INC-000${i}`, risk_band: 'HIGH', details: { incident_id: i } });
+    [[1, 2], [1, 4], [3, 5], [6, 7], [8, 9]].forEach(([a, b], k) =>
+      edges.push({ id: `assoc_${k + 1}`, source: `incident_${a}`, target: `incident_${b}`, type: 'OBSERVED_MATCH', status: 'OBSERVED_MATCH' }));
+    const ent = (id: string, owners: number[], extra = 0) => {
+      nodes.push({ id, type: 'upi_handle', label: id, details: {} });
+      owners.forEach(o => edges.push({ id: `struct_${o}_${id}_${extra}`, source: `incident_${o}`, target: id, type: 'structural' }));
+    };
+    ent('entity_hub', [1, 2, 5, 8, 9]);
+    ent('entity_a', [1, 2]); ent('entity_b', [1, 4]); ent('entity_c', [6, 7]);
+    for (let i = 1; i <= 9; i++) { ent(`entity_p${i}a`, [i]); ent(`entity_p${i}b`, [i]); }
+    return { nodes, edges };
+  })();
+
+  const overlaps = (nodes: ReturnType<typeof layoutNodes>) => {
+    const box = (n: (typeof nodes)[number]) => {
+      const w = n.data.kind === 'incident' ? NODE_WIDTH.incident : NODE_WIDTH.entity;
+      const h = n.data.kind === 'incident' ? NODE_HEIGHT.incident : NODE_HEIGHT.entity;
+      return { x1: n.position.x, x2: n.position.x + w, y1: n.position.y, y2: n.position.y + h };
+    };
+    const bad: string[] = [];
+    for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
+      const [a, b] = [box(nodes[i]), box(nodes[j])];
+      if (a.x1 < b.x2 && b.x1 < a.x2 && a.y1 < b.y2 && b.y1 < a.y2) bad.push(`${nodes[i].id}/${nodes[j].id}`);
+    }
+    return bad;
+  };
+
+  it('never overlaps two nodes, on a wide screen or on a phone', () => {
+    expect(overlaps(layoutNodes(big))).toEqual([]);
+    expect(overlaps(layoutNodes(big, { maxRowWidth: 600 }))).toEqual([]);
+  });
+
+  it('chooses rows that fit the canvas shape: a wide canvas gets fewer rows than a phone', () => {
+    const wide = chooseRowWidth(big, 1100, 650);
+    const phone = chooseRowWidth(big, 390, 700);
+    expect(wide).toBeGreaterThan(phone);
+    const bw = layoutBounds(layoutNodes(big, { maxRowWidth: wide }));
+    const bp = layoutBounds(layoutNodes(big, { maxRowWidth: phone }));
+    expect(bw.width / bw.height).toBeGreaterThan(bp.width / bp.height);
+    expect(chooseRowWidth(big, 1100, 650)).toBe(wide);   // deterministic
+  });
+
+  it('keeps linked incidents together and wraps clusters onto rows on narrow screens', () => {
+    const narrow = Object.fromEntries(layoutNodes(big, { maxRowWidth: 600 }).map(n => [n.id, n.position]));
+    // same cluster -> same row; different clusters -> different rows when the row is narrow
+    expect(narrow.incident_2.y).toBe(narrow.incident_1.y);
+    expect(narrow.incident_4.y).toBe(narrow.incident_1.y);
+    expect(narrow.incident_3.y).toBeGreaterThan(narrow.incident_1.y);
+    expect(narrow.incident_6.y).toBeGreaterThan(narrow.incident_3.y);
+    // the identifier shared across clusters sits above every incident
+    const ys = Object.entries(narrow).filter(([id]) => id.startsWith('incident_')).map(([, p]) => p.y);
+    expect(narrow.entity_hub.y).toBeLessThan(Math.min(...ys));
+  });
+
+  it('can show only identifiers shared by two or more incidents, or none, without dropping incidents or links', () => {
+    const shared = filterIdentifiers(graph, 'shared');
+    expect(shared.nodes.map(n => n.id)).toEqual(['incident_1', 'incident_2', 'incident_3', 'entity_1']);
+    expect(shared.edges.map(e => e.id)).toEqual(['struct_1_1', 'struct_2_1', 'assoc_1']);
+    const none = buildFlowElements(graph, { status: 'ALL', showStructural: true, identifiers: 'none' });
+    expect(none.nodes.every(n => n.data.kind === 'incident')).toBe(true);
+    expect(none.edges.map(e => e.id)).toEqual(['assoc_1']);
+    expect(filterIdentifiers(graph, 'all')).toBe(graph);
   });
 
   it('is deterministic', () => {

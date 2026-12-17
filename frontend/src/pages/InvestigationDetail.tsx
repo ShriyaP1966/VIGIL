@@ -5,6 +5,7 @@ import { GraphEdge, IncidentDetail } from '../types';
 import { TacticTimeline } from '../components/tactics/TacticTimeline';
 import { TacticTranscript } from '../components/tactics/TacticTranscript';
 import { associationIdOf, isAssociationEdge } from '../components/graph/graph_layout';
+import { RiskBlip } from '../components/ui/RiskBlip';
 
 interface InvestigationDetailProps {
   incidentId: number;
@@ -130,7 +131,7 @@ export const InvestigationDetail: React.FC<InvestigationDetailProps> = ({
           <div className="flex items-baseline gap-2">
             <span className={`text-3xl font-extrabold font-mono ${bandText(riskBand)}`}>{riskScore}</span>
             <span className="text-xs font-bold text-text-muted">/ 100</span>
-            <span className={`text-xs font-mono font-semibold px-2 py-0.5 rounded uppercase ${bandChip(riskBand)}`}>{riskBand}</span>
+            <span className={`inline-flex items-center gap-1.5 text-xs font-mono font-semibold px-2 py-0.5 rounded uppercase ${bandChip(riskBand)}`}><RiskBlip band={riskBand} />{riskBand}</span>
           </div>
           <div className="text-[10px] text-text-muted mt-0.5 italic">Experimental heuristic, not a probability.</div>
         </div>

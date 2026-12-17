@@ -7,6 +7,7 @@ import { SEVERITY_LABEL, severityTone } from '../components/counterevidence/find
 import { ReviewControls } from '../components/review/ReviewControls';
 import { alignmentRows, stageChips } from '../components/tactics/segments';
 import { basisLabel, basisTone, confidencePct, linkSummary, statusTone } from '../components/campaigns/campaign_view';
+import { RiskBlip } from '../components/ui/RiskBlip';
 
 interface CampaignsProps {
   canReview: boolean;
@@ -175,7 +176,7 @@ export const Campaigns: React.FC<CampaignsProps> = ({
                           <span className={`text-[10px] px-1.5 py-0.5 rounded border ${basisTone(m.membership_basis)}`}>{basisLabel(m.membership_basis)}</span>
                         </div>
                         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-text-muted font-mono">
-                          <span className={bandText(m.risk_band)}>risk {m.risk_score} {m.risk_band}</span>
+                          <span className={`inline-flex items-center gap-1.5 ${bandText(m.risk_band)}`}><RiskBlip band={m.risk_band} />risk {m.risk_score} {m.risk_band}</span>
                           <span>{m.source_channel} · {m.language}</span>
                           <span>{m.institution_class.replace(/_/g, ' ').toLowerCase()} · {m.payment_channel.replace(/_/g, ' ').toLowerCase()}</span>
                         </div>

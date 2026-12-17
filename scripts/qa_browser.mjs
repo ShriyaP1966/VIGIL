@@ -106,6 +106,19 @@ await click('[data-testid="theme-toggle"]'); await sleep(300);
 const afterToggle = await ev(`localStorage.getItem('vigil-theme') + ' ' + document.documentElement.classList.contains('dark')`);
 check('theme: the top-bar toggle switches the theme and stores the choice', afterToggle !== `${THEME} ${THEME === 'dark'}`, afterToggle);
 
+// ---------- reduced motion: the radar sweep and blip echoes stop ----------
+await goto('/incidents');
+const animating = `(()=>{ const els=[...document.querySelectorAll('.vg-sweep')]; const blips=[...document.querySelectorAll('.vg-blip-live')];
+  return { sweeps: els.length, sweepAnim: els.map(e=>getComputedStyle(e).animationName).join(','),
+           blips: blips.length, echo: blips.map(e=>getComputedStyle(e,'::after').animationName + '/' + getComputedStyle(e,'::after').display).join(',') }; })()`;
+const moving = await ev(animating);
+check('motion: the logo sweep and the high-risk blip echoes animate by default', moving.sweeps >= 1 && /vg-spin/.test(moving.sweepAnim) && moving.blips >= 1 && /vg-echo/.test(moving.echo), JSON.stringify(moving));
+await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+await sleep(300);
+const still = await ev(animating);
+check('motion: everything stops under prefers-reduced-motion', !/vg-spin/.test(still.sweepAnim) && !/vg-echo/.test(still.echo), JSON.stringify(still));
+await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
+
 // ---------- Investigations ----------
 await goto('/incidents');
 const total = await ev(`document.querySelectorAll('ul[aria-label="Investigations"] > li').length`);

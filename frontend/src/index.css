@@ -107,3 +107,76 @@ body {
   color: rgb(var(--vg-text-primary));
   font-family: 'Inter', system-ui, sans-serif;
 }
+
+/* Headings use the monospace face (the "instrument" look); body text stays Inter. */
+h1, h2, h3, h4 {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  letter-spacing: -0.01em;
+}
+
+/* ---------- Radar motif (decorative only: every element using it is aria-hidden) ---------- */
+
+/* A slow sweep around a ring: the logo and the live-mode badge. */
+.vg-sweep {
+  position: absolute;
+  inset: -3px;
+  border-radius: 9999px;
+  background: conic-gradient(from 0deg, rgb(var(--vg-accent-primary) / 0) 0deg 290deg, rgb(var(--vg-accent-primary) / 0.9) 360deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
+  animation: vg-spin 5s linear infinite;
+  pointer-events: none;
+}
+
+/* A risk blip: a dot in the band colour (the band is always written next to it in text). */
+.vg-blip {
+  position: relative;
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+/* High and critical blips send out a slow echo ring. */
+.vg-blip-live::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1.5px solid currentColor;
+  animation: vg-echo 2.4s ease-out infinite;
+}
+
+/* Faint range rings behind the graph canvas. */
+.vg-range-rings {
+  background-image:
+    radial-gradient(circle at 50% 50%, transparent 0 calc(16% - 1px), rgb(var(--vg-grid) / 0.9) calc(16% - 1px) 16%, transparent 16%),
+    radial-gradient(circle at 50% 50%, transparent 0 calc(32% - 1px), rgb(var(--vg-grid) / 0.75) calc(32% - 1px) 32%, transparent 32%),
+    radial-gradient(circle at 50% 50%, transparent 0 calc(48% - 1px), rgb(var(--vg-grid) / 0.6) calc(48% - 1px) 48%, transparent 48%),
+    radial-gradient(circle at 50% 50%, transparent 0 calc(64% - 1px), rgb(var(--vg-grid) / 0.45) calc(64% - 1px) 64%, transparent 64%),
+    linear-gradient(rgb(var(--vg-grid) / 0.35), rgb(var(--vg-grid) / 0.35)),
+    linear-gradient(90deg, rgb(var(--vg-grid) / 0.35), rgb(var(--vg-grid) / 0.35));
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 1px 100%, 100% 1px;
+  background-position: center, center, center, center, center, center;
+  background-repeat: no-repeat;
+}
+
+@keyframes vg-spin { to { transform: rotate(360deg); } }
+@keyframes vg-echo {
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(2.8); opacity: 0; }
+}
+
+/* A theme switch should not animate every colour on the page. */
+.vg-no-transitions, .vg-no-transitions * { transition: none !important; }
+
+/* All motion stops for people who ask for reduced motion (sweeps, echoes, pulses, skeletons, transitions). */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .vg-blip-live::after { display: none; }
+}

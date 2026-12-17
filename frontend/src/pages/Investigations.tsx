@@ -9,6 +9,7 @@ import {
   BANDS, DEFAULT_FILTER, IncidentFilter, SortKey, bandCounts, filterIncidents, incidentCode, isFiltered,
 } from './investigations_view';
 import { BAND_TEXT } from './simulation_view';
+import { RiskBlip } from '../components/ui/RiskBlip';
 
 const focusRing = 'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary';
 
@@ -161,7 +162,7 @@ export const Investigations: React.FC = () => {
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className={`text-xs font-mono font-bold ${BAND_TEXT[band]}`}>Risk {inc.risk_score ?? 0}</div>
+                      <div className={`flex items-center justify-end gap-2 text-xs font-mono font-bold ${BAND_TEXT[band]}`}><RiskBlip band={band} />Risk {inc.risk_score ?? 0}</div>
                       <div className="text-[10px] text-text-muted uppercase font-mono">{band}</div>
                     </div>
                   </Link>

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ShieldAlert, Users, Network, Layers, ArrowUpRight, Plus, AlertCircle } from 'lucide-react';
 import { apiClient } from '../services/api/client';
 import { IncidentListItem, GraphData } from '../types';
+import { RiskBlip } from '../components/ui/RiskBlip';
 
 interface OverviewProps {
   onNavigate: (view: any, id?: number) => void;
@@ -174,7 +175,8 @@ export const Overview: React.FC<OverviewProps> = ({ onNavigate }) => {
 
                 <div className="flex items-center gap-4">
                   <div className="text-right">
-                    <div className="text-xs font-mono font-bold">
+                    <div className="text-xs font-mono font-bold flex items-center justify-end gap-2">
+                      <RiskBlip band={inc.risk_band} />
                       <span className={
                         inc.risk_band === 'CRITICAL' ? 'text-risk-critical' :
                         inc.risk_band === 'HIGH' ? 'text-risk-high' :

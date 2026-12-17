@@ -56,7 +56,10 @@ export const TopBar: React.FC<TopBarProps> = ({ apiMode, onNewInvestigation, onO
         >
           {apiMode === 'live' ? (
             <>
-              <span className="w-2 h-2 shrink-0 rounded-full bg-risk-low animate-pulse"></span>
+              <span className="relative w-3 h-3 shrink-0 flex items-center justify-center" aria-hidden="true">
+                <span className="w-1.5 h-1.5 rounded-full bg-risk-low" />
+                <span className="vg-sweep" />
+              </span>
               <span className="text-text-primary font-medium flex items-center gap-1.5 min-w-0">
                 <Server className="hidden sm:block w-3.5 h-3.5 shrink-0 text-risk-low" />
                 <span className="lg:hidden">{label.short}</span>

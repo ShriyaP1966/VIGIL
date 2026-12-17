@@ -1,6 +1,5 @@
 import React, { useEffect } from 'react';
 import { 
-  ShieldAlert, 
   LayoutDashboard, 
   PlusCircle,
   ListChecks,
@@ -61,12 +60,18 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentView, onNavigate, open 
     >
       {/* Brand Header */}
       <div className="h-16 shrink-0 flex items-center px-6 gap-3 border-b border-border-subtle">
-        <div className="w-9 h-9 rounded-lg bg-accent-primary/10 border border-accent-primary/30 flex items-center justify-center text-accent-primary font-bold shadow-sm">
-          <ShieldAlert className="w-5 h-5 text-accent-primary" />
+        {/* Radar logo: range rings, a V and a slow sweep (decorative; stops under reduced motion). */}
+        <div className="relative w-10 h-10 rounded-full bg-accent-primary/10 border border-accent-primary/40 flex items-center justify-center text-accent-primary" aria-hidden="true">
+          <svg viewBox="0 0 32 32" className="w-7 h-7" fill="none" stroke="currentColor">
+            <circle cx="16" cy="16" r="11" strokeWidth="1.2" opacity="0.45" />
+            <circle cx="16" cy="16" r="6" strokeWidth="1.2" opacity="0.45" />
+            <path d="M9 10.5l7 12.5 7-12.5" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          <span className="vg-sweep" />
         </div>
         <div>
           <div className="flex items-center gap-1.5">
-            <span className="font-bold text-base tracking-wider text-text-primary">VIGIL</span>
+            <span className="font-bold text-base tracking-[0.2em] text-text-primary font-mono">VIGIL</span>
             <span className="text-[10px] bg-accent-primary/20 text-accent-primary px-1.5 py-0.5 rounded font-mono">v3.1</span>
           </div>
           <p className="text-[11px] text-text-muted leading-tight">Scam Intelligence</p>

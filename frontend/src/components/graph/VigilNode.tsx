@@ -1,7 +1,7 @@
 import React from 'react';
 import { Handle, Position, type NodeProps, type Node } from '@xyflow/react';
 import { Building2, Globe, Link2, Mail, Phone, ShieldAlert, Wallet, CircleHelp } from 'lucide-react';
-import { RISK_COLORS, type NodeKind, type VigilNodeData } from './graph_layout';
+import { NODE_WIDTH, RISK_COLORS, type NodeKind, type VigilNodeData } from './graph_layout';
 import { cssVar } from '../../theme/colors';
 
 /** Blueprint §12.5: incident = square, phone = circle, email = hexagon, domain = diamond,
@@ -55,27 +55,34 @@ export const VigilNode: React.FC<NodeProps<Node<VigilNodeData>>> = ({ data, sele
   const tint = isIncident ? cssVar(`risk-${(riskBand ?? 'LOW').toLowerCase()}`, 0.2) : cssVar(borderToken!, 0.2);
 
   return (
-    <div className="flex flex-col items-center gap-1.5" style={{ width: isIncident ? 220 : 150 }}>
+    <div className="flex flex-col items-center gap-2" style={{ width: isIncident ? NODE_WIDTH.incident : NODE_WIDTH.entity }}>
       <Handle type="target" position={Position.Top} className="!bg-transparent !border-0" />
       <div
-        className={`flex items-center justify-center bg-bg-card ${isIncident ? 'w-14 h-14' : 'w-11 h-11'} ${selected ? 'ring-2 ring-accent-primary' : ''}`}
+        className={`flex items-center justify-center bg-bg-card ${isIncident ? 'w-16 h-16' : 'w-12 h-12'} ${selected ? 'ring-4 ring-accent-primary/60' : ''}`}
         style={shapeStyle(kind, borderColor, tint)}
         aria-hidden="true"
       >
-        <Icon className={isIncident ? 'w-6 h-6 text-text-primary' : 'w-5 h-5 text-text-secondary'} />
+        <Icon className={isIncident ? 'w-7 h-7 text-text-primary' : 'w-6 h-6 text-text-secondary'} />
       </div>
-      <div className="text-center leading-tight">
-        <div className="text-[10px] uppercase tracking-wider font-mono text-text-muted">{KIND_NAMES[kind]}</div>
-        <div className={`text-[11px] ${isIncident ? 'font-semibold text-text-primary' : 'font-mono text-text-secondary'} break-words`}>
+      <div className="text-center leading-snug bg-bg-main/85 rounded px-1.5 py-0.5 max-w-full">
+        <div className="text-[13px] uppercase tracking-wider font-mono text-text-muted">{KIND_NAMES[kind]}</div>
+        <div
+          title={label}
+          className={`${isIncident ? 'text-[20px] leading-tight font-semibold text-text-primary' : 'text-[17px] leading-tight font-mono text-text-secondary'} line-clamp-2 break-words`}
+        >
           {label}
         </div>
         {isIncident && graphNode.details?.risk_score !== undefined && (
-          <div className="text-[10px] font-mono" style={{ color: borderColor }}>
+          <div className="flex items-center justify-center gap-1.5 text-[15px] font-mono font-semibold" style={{ color: borderColor }}>
+            <span className={`vg-blip ${riskBand === 'CRITICAL' || riskBand === 'HIGH' ? 'vg-blip-live' : ''}`} aria-hidden="true" />
             Risk {graphNode.details.risk_score} · {riskBand}
           </div>
         )}
       </div>
       <Handle type="source" position={Position.Bottom} className="!bg-transparent !border-0" />
+      {/* Extra handles so links can arc above the incidents and identifier lines take the short way. */}
+      <Handle id="top-out" type="source" position={Position.Top} className="!bg-transparent !border-0" />
+      <Handle id="bottom-in" type="target" position={Position.Bottom} className="!bg-transparent !border-0" />
     </div>
   );
 };

@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ReactFlow, Background, Controls, type Edge, type Node } from '@xyflow/react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ReactFlow, Background, Controls, getViewportForBounds, useReactFlow, type Edge, type Node } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { Network, Table, AlertCircle, RefreshCw } from 'lucide-react';
 import { apiClient } from '../services/api/client';
@@ -13,6 +13,10 @@ import {
   isAssociationEdge,
   EDGE_COLORS,
   EDGE_DASH,
+  chooseRowWidth,
+  layoutBounds,
+  filterIdentifiers,
+  type IdentifierView,
   type VigilNodeData,
 } from '../components/graph/graph_layout';
 import { useTheme } from '../theme/theme';
@@ -20,7 +24,38 @@ import { cssVar } from '../theme/colors';
 
 const nodeTypes = { vigil: VigilNode };
 
+/** Below this canvas width the layout puts one link cluster per row and the view zooms in further. */
+const COMPACT_WIDTH = 760;
+
+type Rect = { x: number; y: number; width: number; height: number };
+
+/** Fits the view to the laid-out graph whenever the layout or the canvas size changes. Never zooms out below a
+ *  readable level: on a small screen the rest of the graph is a pan away.
+ *  The bounds come from the layout (node sizes are fixed there). React Flow 12's own fitView() is not used after
+ *  load: with controlled nodes and no onNodesChange it only queues a fit that a resize never resolves. */
+const AutoFit: React.FC<{ bounds: Rect; compact: boolean; width: number; height: number }> = ({ bounds, compact, width, height }) => {
+  const flow = useReactFlow();
+  const key = `${bounds.x}:${bounds.y}:${bounds.width}:${bounds.height}`;
+  useEffect(() => {
+    if (width <= 0 || height <= 0 || bounds.width <= 0) return;
+    const minZoom = compact ? 0.45 : 0.4;
+    const vp = getViewportForBounds(bounds, width, height, minZoom, 1.1, compact ? 0.04 : 0.06);
+    if (compact && vp.zoom <= minZoom + 1e-6) {
+      // Too big to show whole at a readable size: show the top-left of the graph; the rest is a pan away.
+      vp.y = 12 - bounds.y * vp.zoom;
+      vp.x = 8 - bounds.x * vp.zoom;
+    }
+    const t = window.setTimeout(() => void flow.setViewport(vp, { duration: 0 }), 20);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [flow, key, compact, width, height]);
+  return null;
+};
+
 const STATUS_FILTERS = ['ALL', 'OBSERVED_MATCH', 'CANDIDATE_ASSOCIATION', 'DISPUTED_ASSOCIATION'] as const;
+const FILTER_LABEL: Record<(typeof STATUS_FILTERS)[number], string> = {
+  ALL: 'All', OBSERVED_MATCH: 'Observed', CANDIDATE_ASSOCIATION: 'Candidate', DISPUTED_ASSOCIATION: 'Disputed',
+};
 
 interface IntelligenceGraphProps {
   /** Changes after an analyst review so the graph re-reads the associations. */
@@ -41,8 +76,25 @@ export const IntelligenceGraph: React.FC<IntelligenceGraphProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [tableView, setTableView] = useState(false);
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
-  const [showStructural, setShowStructural] = useState(true);
+  const [identifiers, setIdentifiers] = useState<IdentifierView>('shared');
+  const showStructural = identifiers !== 'none';
   const { resolved: theme } = useTheme();
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const [canvas, setCanvas] = useState({ w: 1200, h: 640 });
+  const compact = canvas.w < COMPACT_WIDTH;
+
+  // Track the canvas width so phones get a narrow layout (one cluster per row) and the view re-fits on resize.
+  useEffect(() => {
+    const el = canvasRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(entries => {
+      const r = entries[0]?.contentRect;
+      const [w, h] = [Math.round(r?.width ?? 0), Math.round(r?.height ?? 0)];
+      if (w > 0 && h > 0) setCanvas(prev => (Math.abs(prev.w - w) > 24 || Math.abs(prev.h - h) > 24 ? { w, h } : prev));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -59,8 +111,10 @@ export const IntelligenceGraph: React.FC<IntelligenceGraphProps> = ({
   useEffect(() => { void load(); }, [load, refreshKey]);
 
   const { nodes, edges } = useMemo(
-    () => (graphData ? buildFlowElements(graphData, { status: statusFilter, showStructural }) : { nodes: [], edges: [] }),
-    [graphData, statusFilter, showStructural]
+    () => (graphData
+      ? buildFlowElements(graphData, { status: statusFilter, showStructural, identifiers }, { maxRowWidth: chooseRowWidth(filterIdentifiers(graphData, identifiers), canvas.w, canvas.h) })
+      : { nodes: [], edges: [] }),
+    [graphData, statusFilter, showStructural, identifiers, canvas]
   );
 
   const associationEdges = useMemo(
@@ -85,46 +139,47 @@ export const IntelligenceGraph: React.FC<IntelligenceGraphProps> = ({
 
   return (
     <div className="flex flex-col h-full min-h-[560px] bg-bg-main">
-      {/* Toolbar */}
-      <div className="bg-bg-sidebar border-b border-border-subtle flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3">
-        <div className="flex flex-wrap items-center gap-4">
-          <h1 className="flex items-center gap-2 text-sm font-semibold text-text-primary">
-            <Network className="w-4 h-4 text-accent-primary" aria-hidden="true" />
-            Cross-Channel Intelligence Graph
-          </h1>
-          <div className="flex flex-wrap items-center gap-2 text-xs" role="group" aria-label="Filter association edges by status">
-            <span className="text-text-muted">Links:</span>
-            {STATUS_FILTERS.map(t => (
-              <button
-                key={t}
-                type="button"
-                aria-pressed={statusFilter === t}
-                onClick={() => setStatusFilter(t)}
-                className={`px-2.5 py-1 rounded text-[11px] font-mono transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary ${
-                  statusFilter === t
-                    ? 'bg-accent-primary text-bg-main font-bold'
-                    : 'bg-bg-card hover:bg-bg-elevated text-text-secondary border border-border-subtle'
-                }`}
-              >
-                {t === 'ALL' ? 'All links' : t.replace(/_/g, ' ').toLowerCase()}
-              </button>
-            ))}
-          </div>
-          <label className="flex items-center gap-1.5 text-xs text-text-secondary cursor-pointer">
-            <input
-              type="checkbox"
-              checked={showStructural}
-              onChange={e => setShowStructural(e.target.checked)}
-              className="accent-accent-primary"
-            />
-            Show identifier links
-          </label>
+      {/* Toolbar: one compact row on desktop, wraps on phones */}
+      <div className="bg-bg-sidebar border-b border-border-subtle flex flex-wrap items-center gap-x-4 gap-y-2 px-4 sm:px-6 py-2.5">
+        <h1 className="flex items-center gap-2 text-sm font-semibold text-text-primary mr-auto sm:mr-0">
+          <Network className="w-4 h-4 text-accent-primary" aria-hidden="true" />
+          Intelligence Graph
+        </h1>
+        <div className="flex flex-wrap items-center gap-1.5 text-xs" role="group" aria-label="Filter association edges by status">
+          <span className="text-text-secondary">Links:</span>
+          {STATUS_FILTERS.map(t => (
+            <button
+              key={t}
+              type="button"
+              aria-pressed={statusFilter === t}
+              onClick={() => setStatusFilter(t)}
+              title={t === 'ALL' ? 'All association links' : t.replace(/_/g, ' ').toLowerCase()}
+              className={`px-2.5 py-1 rounded text-[12px] font-mono transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary ${
+                statusFilter === t
+                  ? 'bg-accent-primary text-bg-main font-bold'
+                  : 'bg-bg-card hover:bg-bg-elevated text-text-secondary border border-border-strong'
+              }`}
+            >
+              {FILTER_LABEL[t]}
+            </button>
+          ))}
         </div>
-
+        <label className="flex items-center gap-1.5 text-xs text-text-secondary">
+          Identifiers
+          <select
+            value={identifiers}
+            onChange={e => setIdentifiers(e.target.value as IdentifierView)}
+            className="bg-bg-card border border-border-strong rounded px-1.5 py-1 text-xs text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary"
+          >
+            <option value="shared">in 2+ incidents</option>
+            <option value="all">all</option>
+            <option value="none">hide</option>
+          </select>
+        </label>
         <button
           type="button"
           onClick={() => setTableView(v => !v)}
-          className="flex items-center gap-1.5 bg-bg-card hover:bg-bg-elevated text-text-secondary px-3 py-1.5 rounded text-xs border border-border-subtle transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary"
+          className="sm:ml-auto flex items-center gap-1.5 bg-bg-card hover:bg-bg-elevated text-text-secondary px-3 py-1.5 rounded text-xs border border-border-strong transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary"
         >
           <Table className="w-3.5 h-3.5" aria-hidden="true" />
           <span>{tableView ? 'Canvas view' : 'Table view'}</span>
@@ -132,7 +187,11 @@ export const IntelligenceGraph: React.FC<IntelligenceGraphProps> = ({
       </div>
 
       {/* Legend (wording required by blueprint §12.5). Each link type differs by line style and label, not only colour. */}
-      <div className="bg-bg-elevated/40 border-b border-border-subtle px-4 sm:px-6 py-2 flex flex-wrap items-center gap-x-6 gap-y-1 text-xs text-text-secondary">
+      <details open={!compact} key={compact ? 'c' : 'w'} className="bg-bg-elevated/40 border-b border-border-subtle px-4 sm:px-6 py-1.5 text-xs text-text-secondary group">
+        <summary className="cursor-pointer select-none font-mono text-[11px] uppercase tracking-wider text-text-secondary py-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary rounded">
+          What the lines mean{identifiers === 'shared' ? ' · identifiers seen in one incident only are hidden (see Identifiers)' : ''}
+        </summary>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-1 pt-1 pb-0.5">
         <span className="flex items-center gap-2">
           <svg width="28" height="8" aria-hidden="true"><line x1="0" y1="4" x2="28" y2="4" stroke={EDGE_COLORS.OBSERVED_MATCH} strokeWidth="2.5" /></svg>
           <span><strong className="text-text-primary">Solid = identifier observed in both incidents.</strong> It is not proof of one campaign.</span>
@@ -149,10 +208,11 @@ export const IntelligenceGraph: React.FC<IntelligenceGraphProps> = ({
           <svg width="28" height="8" aria-hidden="true"><line x1="0" y1="4" x2="28" y2="4" stroke={EDGE_COLORS.ANALYST_VERIFIED_ASSOCIATION} strokeWidth="5" /></svg>
           <span><strong className="text-text-primary">Thick = accepted by an analyst</strong>, labelled ✓ analyst verified.</span>
         </span>
-      </div>
+        </div>
+      </details>
 
       {/* Body */}
-      <div className="flex-1 relative min-h-[420px]">
+      <div ref={canvasRef} className={`flex-1 relative min-h-[480px] ${compact ? 'min-h-[620px]' : ''}`}>
         {loading ? (
           <div className="h-full flex items-center justify-center text-sm font-mono text-text-muted animate-pulse" role="status">
             Loading graph…
@@ -228,6 +288,7 @@ export const IntelligenceGraph: React.FC<IntelligenceGraphProps> = ({
           </div>
         ) : (
           <>
+            <div className="absolute inset-0 vg-range-rings pointer-events-none" aria-hidden="true" />
             <ReactFlow
               nodes={nodes}
               edges={edges}
@@ -239,9 +300,10 @@ export const IntelligenceGraph: React.FC<IntelligenceGraphProps> = ({
                 if (data.kind === 'incident') onSelectIncident(data.graphNode.details.incident_id);
               }}
               fitView
-              fitViewOptions={{ padding: 0.25 }}
-              minZoom={0.3}
-              maxZoom={1.6}
+              fitViewOptions={{ padding: 0.12, maxZoom: 1.15 }}
+              minZoom={0.2}
+              maxZoom={2}
+              style={{ background: 'transparent' }}
               nodesConnectable={false}
               colorMode={theme}
               proOptions={{ hideAttribution: true }}
@@ -249,9 +311,12 @@ export const IntelligenceGraph: React.FC<IntelligenceGraphProps> = ({
             >
               <Background gap={28} size={1.5} color={cssVar('grid')} />
               <Controls showInteractive={false} />
+              <AutoFit bounds={layoutBounds(nodes)} compact={compact} width={canvas.w} height={canvas.h} />
             </ReactFlow>
-            <p className="absolute bottom-3 right-4 text-[11px] text-text-muted bg-bg-main/80 px-2 py-1 rounded pointer-events-none">
-              Click a link or node to inspect · double-click an incident to open it
+            <p className="absolute bottom-3 right-4 left-16 sm:left-auto text-[12px] text-text-secondary bg-bg-main/90 px-2 py-1 rounded pointer-events-none text-right">
+              {compact
+                ? 'Drag to pan, pinch to zoom · tap a link or node to inspect · Table view lists every link'
+                : 'Click a link or node to inspect · double-click an incident to open it'}
             </p>
           </>
         )}
