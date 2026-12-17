@@ -28,6 +28,7 @@
         "AUTHORITY",
         "DEMAND"
       ],
+      "credential_requested": false,
       "institution_class": "COURIER_CUSTOMS",
       "payment_channel": "UPI"
     },
@@ -43,6 +44,7 @@
         "AUTHORITY",
         "DEMAND"
       ],
+      "credential_requested": false,
       "institution_class": "COURIER_CUSTOMS",
       "payment_channel": "UPI"
     }

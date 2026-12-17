@@ -77,6 +77,13 @@ if (want('08-mobile-drawer')) {
   await goto('/incidents'); await click('button[aria-label="Open navigation menu"]'); await sleep(600);
                                                   ok &= await shoot('08-mobile-drawer', 390, 844, true);
 }
+if (want('10-script-dna-investigations')) {
+  await goto('/incidents');                       ok &= await shoot('10-script-dna-investigations', 1280, 900);
+}
+if (want('11-script-dna-link-compare')) {
+  await goto('/incidents/6?assoc=4'); await waitFor(`/Script DNA, side by side/.test(document.body.innerText) && !/Loading both scripts/.test(document.body.innerText)`);
+  await sleep(600);                               ok &= await shoot('11-script-dna-link-compare', 1280, 900);
+}
 if (want('09-graph-mobile')) {
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await goto('/graph'); await sleep(1500);         ok &= await shoot('09-graph-mobile', 390, 844, true);

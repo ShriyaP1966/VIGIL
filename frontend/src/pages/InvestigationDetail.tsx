@@ -6,6 +6,7 @@ import { TacticTimeline } from '../components/tactics/TacticTimeline';
 import { TacticTranscript } from '../components/tactics/TacticTranscript';
 import { associationIdOf, isAssociationEdge } from '../components/graph/graph_layout';
 import { RiskBlip } from '../components/ui/RiskBlip';
+import { DnaHeading, DnaLegend, ScriptDnaStrip } from '../components/dna/ScriptDnaStrip';
 
 interface InvestigationDetailProps {
   incidentId: number;
@@ -165,6 +166,20 @@ export const InvestigationDetail: React.FC<InvestigationDetailProps> = ({
         stageSequence={observedStages}
         credentialRequested={Boolean(analysis?.fingerprint?.credential_requested)}
       />
+
+      <section aria-label="Script DNA" className="bg-bg-card border border-border-subtle rounded-lg p-4 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <DnaHeading as="h2" />
+          <span className="text-[11px] font-mono text-text-secondary">stages in the order they were observed</span>
+        </div>
+        <ScriptDnaStrip sequence={observedStages} credential={Boolean(analysis?.fingerprint?.credential_requested)} showCode />
+        <DnaLegend />
+        <p className="text-[11px] text-text-secondary">
+          A fingerprint of the script's structure, computed from the stages above. Matching strips mean a similar
+          script (a script family); they never identify who ran the call. Compare two scripts in Campaigns or in the
+          evidence inspector of a link.
+        </p>
+      </section>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-7 space-y-6">

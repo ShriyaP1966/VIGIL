@@ -35,7 +35,7 @@ export const TopBar: React.FC<TopBarProps> = ({ apiMode, onNewInvestigation, onO
       </button>
 
       {/* Search Bar: hidden on phones (search lives on the Investigations page) */}
-      <div className="hidden sm:block flex-1 max-w-md min-w-0 relative">
+      <div className="hidden sm:block flex-1 max-w-md min-w-[9rem] relative">
         <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
         <input
           type="text"
@@ -51,7 +51,7 @@ export const TopBar: React.FC<TopBarProps> = ({ apiMode, onNewInvestigation, onO
       <div className="flex items-center gap-2 sm:gap-4 min-w-0 ml-auto">
         {/* Operating Mode Badge: short label on phones, full text from lg */}
         <div
-          className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-full bg-bg-card border border-border-subtle text-xs min-w-0"
+          className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-full bg-bg-card border border-border-subtle text-xs min-w-0 overflow-hidden"
           title={label.long}
         >
           {apiMode === 'live' ? (
@@ -62,8 +62,8 @@ export const TopBar: React.FC<TopBarProps> = ({ apiMode, onNewInvestigation, onO
               </span>
               <span className="text-text-primary font-medium flex items-center gap-1.5 min-w-0">
                 <Server className="hidden sm:block w-3.5 h-3.5 shrink-0 text-risk-low" />
-                <span className="lg:hidden">{label.short}</span>
-                <span className="hidden lg:inline">{label.long}</span>
+                <span className="lg:hidden block truncate">{label.short}</span>
+                <span className="hidden lg:block truncate">{label.long}</span>
               </span>
             </>
           ) : apiMode === 'waking' ? (
@@ -71,8 +71,8 @@ export const TopBar: React.FC<TopBarProps> = ({ apiMode, onNewInvestigation, onO
               <span className="w-2 h-2 shrink-0 rounded-full bg-risk-elevated animate-pulse"></span>
               <span className="text-text-secondary flex items-center gap-1.5 min-w-0">
                 <Radio className="hidden sm:block w-3.5 h-3.5 shrink-0 text-risk-elevated" />
-                <span className="lg:hidden">{label.short}</span>
-                <span className="hidden lg:inline">{label.long}</span>
+                <span className="lg:hidden block truncate">{label.short}</span>
+                <span className="hidden lg:block truncate">{label.long}</span>
               </span>
             </>
           ) : (
@@ -80,8 +80,8 @@ export const TopBar: React.FC<TopBarProps> = ({ apiMode, onNewInvestigation, onO
               <span className="w-2 h-2 shrink-0 rounded-full bg-accent-secondary"></span>
               <span className="text-text-secondary flex items-center gap-1.5 min-w-0">
                 <Radio className="hidden sm:block w-3.5 h-3.5 shrink-0 text-accent-secondary" />
-                <span className="lg:hidden">{label.short}</span>
-                <span className="hidden lg:inline">{label.long}</span>
+                <span className="lg:hidden block truncate">{label.short}</span>
+                <span className="hidden lg:block truncate">{label.long}</span>
               </span>
             </>
           )}

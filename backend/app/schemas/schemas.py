@@ -174,6 +174,10 @@ class IncidentListItem(BaseModel):
     risk_score: Optional[int] = None
     risk_band: Optional[str] = None
     created_at: datetime
+    # Playbook stages in the order they were first observed, plus the credential branch (for Script DNA).
+    # Copied from the stored analysis fingerprint; empty when the incident has not been analysed.
+    stage_sequence: List[str] = []
+    credential_requested: bool = False
 
 
 class GraphNode(BaseModel):
@@ -240,6 +244,7 @@ class CampaignMemberView(BaseModel):
     risk_band: str
     membership_basis: str                  # OBSERVED | CANDIDATE | ANALYST
     stage_sequence: List[str]
+    credential_requested: bool = False
     institution_class: str
     payment_channel: str
 

@@ -7,7 +7,16 @@
     "status": "open",
     "risk_score": 86,
     "risk_band": "CRITICAL",
-    "created_at": "2026-11-18T14:29:39.137712"
+    "created_at": "2026-12-17T03:13:43.592562",
+    "stage_sequence": [
+      "AUTHORITY",
+      "ALLEGATION",
+      "THREAT",
+      "ISOLATION",
+      "URGENCY",
+      "DEMAND"
+    ],
+    "credential_requested": false
   },
   {
     "id": 2,
@@ -17,7 +26,14 @@
     "status": "open",
     "risk_score": 58,
     "risk_band": "ELEVATED",
-    "created_at": "2026-11-18T14:29:39.753768"
+    "created_at": "2026-12-17T03:13:43.740674",
+    "stage_sequence": [
+      "AUTHORITY",
+      "ALLEGATION",
+      "URGENCY",
+      "DEMAND"
+    ],
+    "credential_requested": false
   },
   {
     "id": 3,
@@ -27,7 +43,9 @@
     "status": "open",
     "risk_score": 0,
     "risk_band": "LOW",
-    "created_at": "2026-11-18T14:29:40.242266"
+    "created_at": "2026-12-17T03:13:43.848633",
+    "stage_sequence": [],
+    "credential_requested": false
   },
   {
     "id": 4,
@@ -37,7 +55,16 @@
     "status": "open",
     "risk_score": 80,
     "risk_band": "CRITICAL",
-    "created_at": "2026-11-18T14:29:40.432437"
+    "created_at": "2026-12-17T03:13:43.882300",
+    "stage_sequence": [
+      "AUTHORITY",
+      "ALLEGATION",
+      "THREAT",
+      "ISOLATION",
+      "URGENCY",
+      "DEMAND"
+    ],
+    "credential_requested": false
   },
   {
     "id": 5,
@@ -47,7 +74,12 @@
     "status": "open",
     "risk_score": 24,
     "risk_band": "LOW",
-    "created_at": "2026-11-18T14:29:40.746084"
+    "created_at": "2026-12-17T03:13:43.935385",
+    "stage_sequence": [
+      "AUTHORITY",
+      "DEMAND"
+    ],
+    "credential_requested": false
   },
   {
     "id": 6,
@@ -57,7 +89,14 @@
     "status": "open",
     "risk_score": 58,
     "risk_band": "ELEVATED",
-    "created_at": "2026-11-18T14:29:41.409927"
+    "created_at": "2026-12-17T03:13:44.039038",
+    "stage_sequence": [
+      "AUTHORITY",
+      "ISOLATION",
+      "URGENCY",
+      "DEMAND"
+    ],
+    "credential_requested": false
   },
   {
     "id": 7,
@@ -67,7 +106,14 @@
     "status": "open",
     "risk_score": 48,
     "risk_band": "ELEVATED",
-    "created_at": "2026-11-18T14:29:41.627799"
+    "created_at": "2026-12-17T03:13:44.076960",
+    "stage_sequence": [
+      "DEMAND",
+      "URGENCY",
+      "ISOLATION",
+      "AUTHORITY"
+    ],
+    "credential_requested": false
   },
   {
     "id": 8,
@@ -77,7 +123,12 @@
     "status": "open",
     "risk_score": 24,
     "risk_band": "LOW",
-    "created_at": "2026-11-18T14:29:42.059522"
+    "created_at": "2026-12-17T03:13:44.178243",
+    "stage_sequence": [
+      "AUTHORITY",
+      "DEMAND"
+    ],
+    "credential_requested": false
   },
   {
     "id": 9,
@@ -87,6 +138,11 @@
     "status": "open",
     "risk_score": 24,
     "risk_band": "LOW",
-    "created_at": "2026-11-18T14:29:42.286281"
+    "created_at": "2026-12-17T03:13:44.235642",
+    "stage_sequence": [
+      "AUTHORITY",
+      "DEMAND"
+    ],
+    "credential_requested": false
   }
 ]

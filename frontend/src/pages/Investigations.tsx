@@ -10,6 +10,7 @@ import {
 } from './investigations_view';
 import { BAND_TEXT } from './simulation_view';
 import { RiskBlip } from '../components/ui/RiskBlip';
+import { ScriptDnaStrip } from '../components/dna/ScriptDnaStrip';
 
 const focusRing = 'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary';
 
@@ -159,6 +160,10 @@ export const Investigations: React.FC = () => {
                       </div>
                       <div className="text-xs text-text-muted">
                         Ingested {new Date(inc.created_at).toLocaleDateString()} · status {inc.status}
+                      </div>
+                      <div className="flex items-center gap-2 pt-0.5">
+                        <span className="text-[10px] font-mono uppercase tracking-wider text-text-secondary">DNA</span>
+                        <ScriptDnaStrip sequence={inc.stage_sequence} credential={inc.credential_requested} size="sm" showCode />
                       </div>
                     </div>
                     <div className="text-right">

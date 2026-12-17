@@ -119,6 +119,9 @@ export interface IncidentListItem {
   risk_score?: number;
   risk_band?: RiskBand;
   created_at: string;
+  /** Playbook stages in first-seen order, from the stored fingerprint (v3.2; used by Script DNA). */
+  stage_sequence?: string[];
+  credential_requested?: boolean;
 }
 
 export interface GraphNode {
@@ -190,6 +193,7 @@ export interface CampaignMemberView {
   risk_band: RiskBand;
   membership_basis: 'OBSERVED' | 'CANDIDATE' | 'ANALYST';
   stage_sequence: string[];
+  credential_requested?: boolean;
   institution_class: string;
   payment_channel: string;
 }

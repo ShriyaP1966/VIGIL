@@ -89,6 +89,7 @@ def _detail(db: Session, campaign: Campaign) -> CampaignDetail:
             source_channel=inc.source_channel if inc else "", language=inc.language if inc else "",
             risk_score=an.risk_score if an else 0, risk_band=an.risk_band if an else "LOW",
             membership_basis=m.membership_basis, stage_sequence=fp.get("stage_sequence", []),
+            credential_requested=bool(fp.get("credential_requested", False)),
             institution_class=fp.get("institution_class", "UNKNOWN"), payment_channel=fp.get("payment_channel", "UNKNOWN"),
         ))
 

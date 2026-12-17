@@ -85,6 +85,7 @@ def api_list_incidents(
     results = []
     for inc in incidents:
         analysis = db.query(Analysis).filter(Analysis.incident_id == inc.id).order_by(Analysis.id.desc()).first()
+        fp = json.loads(analysis.fingerprint_json or "{}") if analysis else {}
         results.append(IncidentListItem(
             id=inc.id,
             title=inc.title,
@@ -93,7 +94,9 @@ def api_list_incidents(
             status=inc.status,
             risk_score=analysis.risk_score if analysis else 0,
             risk_band=analysis.risk_band if analysis else "LOW",
-            created_at=inc.created_at
+            created_at=inc.created_at,
+            stage_sequence=list(fp.get("stage_sequence") or []),
+            credential_requested=bool(fp.get("credential_requested", False)),
         ))
     return results
 

@@ -6,7 +6,7 @@ incident,0,title,CBI-style call with rotated identifiers
 incident,0,source_channel,call
 incident,0,language,en
 incident,0,status,open
-incident,0,created_at,2026-11-18T14:29:40.432437
+incident,0,created_at,2026-12-17T03:13:43.882300
 observed_facts.evidence,0,id,4
 observed_facts.evidence,0,type,transcript
 observed_facts.evidence,0,sha256,49fac975049f8542c8e508c6644fdb86336864e4554ac4537d3033f1e85c40ef

@@ -8,6 +8,7 @@ import { ReviewControls } from '../components/review/ReviewControls';
 import { alignmentRows, stageChips } from '../components/tactics/segments';
 import { basisLabel, basisTone, confidencePct, linkSummary, statusTone } from '../components/campaigns/campaign_view';
 import { RiskBlip } from '../components/ui/RiskBlip';
+import { DnaCompare, DnaHeading, DnaLegend, ScriptDnaStrip } from '../components/dna/ScriptDnaStrip';
 
 interface CampaignsProps {
   canReview: boolean;
@@ -180,6 +181,10 @@ export const Campaigns: React.FC<CampaignsProps> = ({
                           <span>{m.source_channel} · {m.language}</span>
                           <span>{m.institution_class.replace(/_/g, ' ').toLowerCase()} · {m.payment_channel.replace(/_/g, ' ').toLowerCase()}</span>
                         </div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[10px] font-mono uppercase tracking-wider text-text-secondary">DNA</span>
+                          <ScriptDnaStrip sequence={m.stage_sequence} credential={m.credential_requested} size="sm" showCode />
+                        </div>
                         <ol className="flex flex-wrap gap-1" aria-label="Stages observed">
                           {stageChips(m.stage_sequence).map(c => (
                             <li key={c.stage} className={`text-[10px] px-1.5 py-0.5 rounded border font-mono ${
@@ -226,6 +231,27 @@ export const Campaigns: React.FC<CampaignsProps> = ({
                     </table>
                   </div>
                 </div>
+
+                {detail.members.length >= 2 && (
+                  <section aria-label="Script DNA side by side" className="bg-bg-card border border-border-subtle rounded-lg p-5 space-y-3">
+                    <DnaHeading>Script DNA, side by side</DnaHeading>
+                    <p className="text-[11px] text-text-secondary">
+                      Each incident's stages are aligned with {`INC-${String(detail.members[0].incident_id).padStart(4, '0')}`}; a dashed
+                      outline marks where the two scripts diverge. Similar strips mean a similar script (a script family), never
+                      the same people.
+                    </p>
+                    <div className="space-y-4">
+                      {detail.members.slice(1).map(m => (
+                        <DnaCompare
+                          key={m.incident_id}
+                          a={{ label: `INC-${String(detail.members[0].incident_id).padStart(4, '0')}`, sequence: detail.members[0].stage_sequence, credential: detail.members[0].credential_requested }}
+                          b={{ label: `INC-${String(m.incident_id).padStart(4, '0')}`, sequence: m.stage_sequence, credential: m.credential_requested }}
+                        />
+                      ))}
+                    </div>
+                    <DnaLegend />
+                  </section>
+                )}
 
                 <div className="bg-bg-card border border-border-subtle rounded-lg p-5 space-y-3">
                   <h3 className="text-sm font-semibold text-text-primary flex items-center gap-1.5">

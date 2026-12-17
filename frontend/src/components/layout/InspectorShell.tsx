@@ -4,6 +4,7 @@ import { AssociationInspectorData, NodeInspectorInfo, ReviewDecision } from '../
 import { ReviewControls } from '../review/ReviewControls';
 import { FindingCard } from '../counterevidence/FindingCard';
 import { acceptedWithFindingsText, confidenceLine, disputeText, sortFindings } from '../counterevidence/finding_view';
+import { LinkDna } from '../dna/LinkDna';
 
 interface InspectorShellProps {
   association: AssociationInspectorData | null;
@@ -81,6 +82,8 @@ const AssociationPanel: React.FC<{
         ))}
       </ul>
     </div>
+
+    <LinkDna incidentIds={data.incidents.map(i => i.id)} />
 
     <div className="bg-bg-elevated/50 p-3 rounded-md border border-border-subtle">
       <div className="flex justify-between text-xs mb-1">

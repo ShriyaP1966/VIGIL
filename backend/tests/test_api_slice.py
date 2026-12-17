@@ -196,3 +196,21 @@ def test_clear_data_requires_confirmation_and_erases_everything(client):
     assert client.get("/api/v1/incidents").json() == []
     graph = client.get("/api/v1/graph").json()
     assert graph == {"nodes": [], "edges": []}
+
+
+def test_incident_list_carries_the_stored_stage_sequence_for_script_dna(client):
+    """Script DNA (v3.2) reads the playbook stages from the list. They must be copied from the stored
+    analysis fingerprint, never recomputed or invented."""
+    _three_incidents(client)
+    items = client.get("/api/v1/incidents").json()
+    assert items
+    for item in items:
+        detail = client.get(f"/api/v1/incidents/{item['id']}").json()
+        fp = (detail.get("analysis") or {}).get("fingerprint") or {}
+        assert item["stage_sequence"] == fp.get("stage_sequence", [])
+        assert item["credential_requested"] == bool(fp.get("credential_requested", False))
+    # The digital-arrest style call shows stages; the bank-branch notice shows none of the scam stages.
+    by_title = {i["title"]: i for i in items}
+    assert len(by_title["Digital arrest call"]["stage_sequence"]) >= 2
+    assert set(by_title["Digital arrest call"]["stage_sequence"]) <= {
+        "AUTHORITY", "ALLEGATION", "THREAT", "ISOLATION", "URGENCY", "DEMAND"}
