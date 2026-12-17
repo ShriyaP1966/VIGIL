@@ -21,7 +21,9 @@ hypothesis until a person accepts it.** All data is synthetic.
 [Key results](#key-results) · [Run it locally](#run-it-locally) · [Limitations](#limitations-please-read) ·
 [Built with AI coding assistants](#built-with-ai-coding-assistants) · [More detail (collapsed)](#more-detail) · [Licence](#licence)
 
-![VIGIL overview page on the live demo, showing synthetic cases and the synthetic-data labels](docs/screenshots/01-overview.png)
+| Dark | Light |
+|---|---|
+| ![VIGIL overview page in the dark theme, showing synthetic cases and the synthetic-data labels](docs/screenshots/01-overview.png) | ![VIGIL overview page in the light theme, showing the same synthetic cases](docs/screenshots/01-overview-light.webp) |
 
 ---
 
@@ -33,19 +35,26 @@ claims against the demo data).
 1. **Overview.** Note the "Hosted demo: precomputed synthetic data" badge and the synthetic-data notice. Nine synthetic cases.
 2. **Intelligence Graph** ([`/graph`](https://vigil-demo-eta.vercel.app/graph)). Click each kind of line to open the **Evidence Inspector**
    (or use the direct link):
-   * a **solid blue** line between INC-0001 and INC-0002: the same UPI handle in both ([direct](https://vigil-demo-eta.vercel.app/graph?assoc=1));
-   * a **dashed amber** line from INC-0001 to INC-0004: a similar script with rotated identifiers, no shared identifier
-     ([direct](https://vigil-demo-eta.vercel.app/graph?assoc=2));
-   * a **dashed red** (disputed) line between INC-0003 and INC-0005: both cite the public helpline 1930, so counter-evidence rule CE-3
+   * a **solid** line between INC-0001 and INC-0002: the same UPI handle in both ([direct](https://vigil-demo-eta.vercel.app/graph?assoc=1));
+   * a **dashed** line from INC-0001 to INC-0004, labelled with its similarity: a similar script with rotated identifiers, no shared
+     identifier ([direct](https://vigil-demo-eta.vercel.app/graph?assoc=2));
+   * a **dotted** line labelled "disputed" between INC-0003 and INC-0005: both cite the public helpline 1930, so counter-evidence rule CE-3
      disputes the link ([direct](https://vigil-demo-eta.vercel.app/graph?assoc=3)). A second one (INC-0006 to INC-0007, CE-1, incompatible
-     order) is at [`?assoc=4`](https://vigil-demo-eta.vercel.app/graph?assoc=4).
+     order) is at [`?assoc=4`](https://vigil-demo-eta.vercel.app/graph?assoc=4): its **Script DNA, side by side** shows the same four
+     stages in reverse order, with each divergence outlined.
+
+   In each inspector, scroll to **Analyst review**: **The case against this** lists every stored counter-evidence finding and fact
+   against the link. In the hosted demo it is read-only; in the local app, Accept stays locked until each item is opened and a one-line
+   reason is written.
 3. **Campaigns** ([`/campaigns`](https://vigil-demo-eta.vercel.app/campaigns)). Two *hypotheses*, both unreviewed. Open the first (three incidents) and read the
-   playbook alignment grid. Accept/Reject needs the local app.
+   playbook alignment grid and the **Script DNA, side by side** of its members. Accept/Reject needs the local app.
 4. **Scenario Lab** ([`/scenarios`](https://vigil-demo-eta.vercel.app/scenarios)). Open "Digital arrest: central-agency impersonation" and drag **Identifier rotation**
    from 0 to 1: the three exact-identifier links disappear and three behaviour-only candidate links remain. Click **Replay**: identical result.
 5. **An incident** ([`/incidents/1`](https://vigil-demo-eta.vercel.app/incidents/1)). Read the **tactic timeline**, the highlighted transcript and the risk ledger, whose
-   contributions sum exactly to the score.
-6. *Bonus:* [**Simulated Call Analysis**](https://vigil-demo-eta.vercel.app/simulated-call): pick "Scam call with an injected instruction" and press Play (a simulation of scripted text; VIGIL does not listen to calls).
+   contributions sum exactly to the score. Its **Script DNA** strip shows the stages in the order they were observed; the
+   [Investigations list](https://vigil-demo-eta.vercel.app/incidents) shows one per case.
+6. **Theme.** The button in the top bar cycles system → light → dark (also in Settings → Appearance); the choice is remembered.
+7. *Bonus:* [**Simulated Call Analysis**](https://vigil-demo-eta.vercel.app/simulated-call): pick "Scam call with an injected instruction" and press Play (a simulation of scripted text; VIGIL does not listen to calls).
 
 ## What makes it different
 
@@ -58,6 +67,16 @@ claims against the demo data).
 * **Counter-evidence engine.** Rules look for reasons a link might be wrong (a public helpline shared by two notices, incompatible
   order of stages, different payment destinations). Findings are shown **next to** the evidence, can dispute a link automatically, and
   stay visible even after an analyst accepts it.
+* **A devil's advocate before every Accept.** Accepting a link or a campaign hypothesis first shows *the case against this*, built only
+  from stored counter-evidence findings and facts on the record (for example, a candidate link with no shared identifier). Accept stays
+  locked until every item has been opened, then needs a one-line reason that is saved with the review. When no rule fired it says
+  so: "No counter-evidence rule fired. That does not mean none exists."
+* **Script DNA.** Each incident's playbook stages as a strip of lettered, patterned cells (A authority, L allegation, T threat,
+  I isolation, U urgency, D demand, plus C for a credential request), in the order they were observed. Two strips can be aligned side by
+  side, with the points where the scripts diverge outlined. It compares script structure only, never who ran a script.
+* **Readable in light and dark.** Both themes follow the system setting by default, pass a WCAG AA contrast test computed from the
+  colour tokens, and never use colour as the only cue: lines are solid, dashed or dotted and labelled, stages carry letters and patterns,
+  and the radar animations stop under "reduce motion".
 * **Nothing is called a confirmed campaign automatically.** A group of linked reports is a **hypothesis** until an analyst accepts it,
   and the interface and reports say so everywhere. Five safety invariants (I1-I5) enforce this in the data layer and are tested.
 * **Playbook** = the ordered steps a scam script follows (authority → allegation → threat → isolation → urgency → demand), plus the
@@ -149,12 +168,15 @@ and the reproduction commands rather than taking this README's word.
 <details>
 <summary><b>Screenshots</b> (live site, synthetic data)</summary>
 
-| | |
+| Dark | Light |
 |---|---|
-| ![Investigation detail with the tactic timeline and risk ledger](docs/screenshots/02-investigation-detail.png) | ![Intelligence graph with the Evidence Inspector open on an observed match](docs/screenshots/03-graph-and-evidence-inspector.png) |
-| ![Campaign hypothesis with the playbook alignment grid](docs/screenshots/04-campaign-playbook-alignment.png) | ![Scenario Lab at identifier rotation 1: no observed links, three candidate links](docs/screenshots/05-scenario-lab-rotation-1.png) |
-| ![Simulated call analysis with the manipulation-attempt safety badge](docs/screenshots/06-simulated-call-injection.jpg) | ![Structured report with facts, inferences, analyst actions, counter-evidence and limitations](docs/screenshots/07-report.jpg) |
-| ![Phone layout with the navigation drawer open](docs/screenshots/08-mobile-drawer.png) | |
+| ![Investigation detail with the tactic timeline, Script DNA and risk ledger (dark theme)](docs/screenshots/02-investigation-detail.png) | ![Investigation detail with the tactic timeline, Script DNA and risk ledger (light theme)](docs/screenshots/02-investigation-detail-light.webp) |
+| ![Intelligence graph with the Evidence Inspector open on an observed match, including Script DNA side by side (dark theme)](docs/screenshots/03-graph-and-evidence-inspector.png) | ![Intelligence graph with the Evidence Inspector open on an observed match, including Script DNA side by side (light theme)](docs/screenshots/03-graph-and-evidence-inspector-light.webp) |
+| ![Campaign hypothesis with the playbook alignment grid (dark theme)](docs/screenshots/04-campaign-playbook-alignment.png) | ![Campaign hypothesis with the playbook alignment grid (light theme)](docs/screenshots/04-campaign-playbook-alignment-light.webp) |
+| ![Scenario Lab at identifier rotation 1: no observed links, three candidate links (dark theme)](docs/screenshots/05-scenario-lab-rotation-1.png) | ![Scenario Lab at identifier rotation 1: no observed links, three candidate links (light theme)](docs/screenshots/05-scenario-lab-rotation-1-light.webp) |
+| ![Simulated call analysis with the manipulation-attempt safety badge (dark theme)](docs/screenshots/06-simulated-call-injection.jpg) | ![Simulated call analysis with the manipulation-attempt safety badge (light theme)](docs/screenshots/06-simulated-call-injection-light.webp) |
+| ![Structured report with facts, inferences, analyst actions, counter-evidence and limitations (dark theme)](docs/screenshots/07-report.jpg) | ![Structured report with facts, inferences, analyst actions, counter-evidence and limitations (light theme)](docs/screenshots/07-report-light.webp) |
+| ![Phone layout with the navigation drawer open (dark theme)](docs/screenshots/08-mobile-drawer.png) | ![Phone layout with the navigation drawer open (light theme)](docs/screenshots/08-mobile-drawer-light.webp) |
 
 </details>
 

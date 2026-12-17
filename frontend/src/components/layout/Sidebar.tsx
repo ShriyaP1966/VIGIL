@@ -72,7 +72,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentView, onNavigate, open 
         <div>
           <div className="flex items-center gap-1.5">
             <span className="font-bold text-base tracking-[0.2em] text-text-primary font-mono">VIGIL</span>
-            <span className="text-[10px] bg-accent-primary/20 text-accent-primary px-1.5 py-0.5 rounded font-mono">v3.1</span>
+            <span className="text-[10px] bg-accent-primary/20 text-accent-primary px-1.5 py-0.5 rounded font-mono">v3.2</span>
           </div>
           <p className="text-[11px] text-text-muted leading-tight">Scam Intelligence</p>
         </div>

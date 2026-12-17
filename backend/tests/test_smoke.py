@@ -9,7 +9,7 @@ def test_health_check():
     data = response.json()
     assert data["status"] == "ok"
     assert data["mode"] == "offline"
-    assert data["version"] == "3.1.0"
+    assert data["version"] == "3.2.0"
     assert "timestamp" in data
 
 

@@ -4,7 +4,7 @@ from typing import Optional
 
 class Settings(BaseSettings):
     APP_NAME: str = "VIGIL"
-    APP_VERSION: str = "3.1.0"
+    APP_VERSION: str = "3.2.0"
     APP_MODE: str = "offline"  # offline | local | cloud
     DATABASE_URL: str = "sqlite:///./vigil.db"
     T_CANDIDATE: float = 0.75

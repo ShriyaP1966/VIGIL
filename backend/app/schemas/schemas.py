@@ -9,7 +9,7 @@ from ai_engine.privacy.redaction import RedactionEvent, redact_evidence, redact_
 class HealthResponse(BaseModel):
     status: str = "ok"
     mode: str = "offline"
-    version: str = "3.1.0"
+    version: str = "3.2.0"
     timestamp: datetime = Field(default_factory=datetime.utcnow)
 
 

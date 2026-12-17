@@ -270,3 +270,57 @@ At the owner's instruction `python scripts/evaluate_model.py --suite heldout` wa
 
 ### Licence added (19 Nov 2026)
 At the owner's request a `LICENSE` (MIT, copyright 2026 Shriya Patil) was added at the repository root and the README's licence badge and a Licence section were restored; the final checklist and tracker were updated. No code, result or rule changed.
+
+## Session 10: 17 Dec 2026 — Phase 9 (v3.2 redesign: themes, Noir radar look, devil's advocate review, Script DNA)
+
+**Prompt used (summary):** the owner's v3.2 redesign brief. Part 1: light/dark/system themes on CSS-variable tokens, a no-flash script,
+a toggle and a Settings choice, all hard-coded colours tokenised, a WCAG AA contrast test computed from the tokens, reduced motion
+respected, colour never the only cue. Part 2: the "Noir radar" palette (adjust values that fail contrast and report them), JetBrains Mono
+and Inter, radar sweep, range rings and risk blips, and a readable Intelligence Graph on desktop and phone. Part 3A: a devil's advocate
+review before Accept, built only from stored counter-evidence and the link's own evidence. Part 3B: Script DNA. Part 4: screenshots in
+both themes, README, version 3.2.0, this entry, QA in both themes, push. No new dependency; stretch options only with the owner's go-ahead.
+
+**Commits:** `2c2da79` 9.1 theme system · `c718bbc` 9.2 Noir radar look and graph readability · `255010b` 9.3 Script DNA ·
+`6723274` 9.4 devil's advocate review · plus the commit containing this entry (9.5).
+
+**Palette changes from the brief, and why.** Each coloured text must reach 4.5:1 on every panel colour and on its own 10% and 20% tint
+(badges), which several brief values did not. Every change keeps the hue and only moves lightness:
+- Light: text-muted #55706A → #546F69; accent-primary #4D7C0F → #3B5F0C (also the focus ring and observed lines); accent-secondary
+  #0F766E → #0C615A (also verified lines); risk-low #15803D → #106430; risk-elevated #A16207 → #7C4B05 (also candidate lines);
+  risk-high #C2410C → #973309; risk-critical #BE123C → #A30F34 (also disputed lines).
+- Dark: risk-high #FB923C → #FB9B4C; risk-critical #FF6B6B → #FF9393 for text (the disputed line keeps #FF6B6B, a graphic at 3:1).
+- Added because the brief had none: a stronger border token for form controls (3:1), a structural-line colour, and light and dark
+  variants of the nine tactic colours, all chosen by the same test.
+
+**Decisions.**
+- The graph fits itself from the layout's own bounds (React Flow's `fitView` never resolved with controlled nodes and no change
+  handler), so it refits on resize and on phones.
+- The Accept gate is in the interface only. The review endpoint and its tests are unchanged and the API still accepts ACCEPT without a
+  note; changing the API contract was not asked for. The gate can only send the ACCEPT decision with the analyst's reason as the note;
+  it never sets a link status (unit test), and I1-I5 are untouched.
+- "The case against this" lists stored findings and plain facts from the record only: no shared identifier, candidate-only link or
+  members, an existing dispute, excerpts missing for one incident. It never adds a reason of its own.
+- Script DNA letters: A authority, L allegation, T threat, I isolation, U urgency, D demand, C credential request (a branch, because
+  the pipeline stores that it happened, not when). Comparison is a longest-common-subsequence alignment; its summary always says it
+  compares script structure only.
+- Screenshots: the dark set replaces the existing files in place (same names and formats, each under 200 KB; the graph shot is now
+  1600×800 and, being over budget as a PNG, is saved with 4-bit colour and a level-9 re-deflate). The light set is new WebP files of
+  70-90 KB, to keep the repository under 5 MB. No file was deleted.
+
+**Found and fixed on the way:** the top-bar demo badge overlapped the search box when the inspector narrowed the page; the Overview
+notice and the demo script still described the observed line as "solid blue"; the secret scanner reported a false positive on the
+Script DNA colour field (a field named "token" holding a long tactic colour name), renamed to `tone`. The scanner had missed it at the 9.3 commit because the
+file was still untracked when preflight ran; it was caught before any push.
+
+**Checks (17 Dec 2026, on the final code of this phase).** Baseline before any change: 500 backend and 140 frontend tests, preflight
+passed. After: **501 backend tests** (`pytest -q`, one new test for the stage sequence in the list API) and **182 frontend tests**
+(`npm test`, 15 files: contrast, theme, graph layout, Script DNA, review gate and the earlier suites); `npm run build` passed;
+`preflight.py` passed (M1 4.84 MB, under the 5 MB aim). Browser QA (`scripts/qa_browser.mjs`): **60 of 60** checks in the hosted
+static mode in dark and in light (including WCAG AA text contrast on ten views with the review panel open, the theme toggle, and
+animations stopping under emulated "reduce motion"), and **59 of 59** in live mode against a freshly seeded scratch database in dark
+and in light (including the review gate end to end: locked, still locked without a reason, unlocked, reason saved as the note).
+The QA script's Scenario Lab replay check failed twice in live mode because it clicked Replay while the slider's re-run (about a
+second against the live backend) was still loading, when the button is disabled; it now waits for the run to finish and reports
+"replay differs" if the results ever differ. That was a timing fault in the check, not in the app. `/health` reports 3.2.0.
+
+**Not done:** the stretch options (they need the owner's go-ahead); a check on a real phone.

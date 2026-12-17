@@ -146,8 +146,11 @@ await ev(`document.querySelector('#rotation').focus()`);
 await key('ArrowRight'); await sleep(900);
 const after = await ev(`document.querySelector('#rotation').value`);
 check('scenario lab: the rotation slider moves from the keyboard and re-runs', before !== after, `${before} -> ${after}`);
-await click('button:has(svg.lucide-rotate-ccw)'); await sleep(1200);
-check('scenario lab: replay reports an identical, deterministic result', /Replay is identical/.test(await ev('document.body.innerText')));
+await waitFor(`!document.querySelector('button:has(svg.lucide-rotate-ccw)')?.disabled`, 8000);   // the slider's re-run has finished
+await click('button:has(svg.lucide-rotate-ccw)');
+await waitFor(`/Replay (is identical|differs)/.test(document.body.innerText)`, 8000);              // a live run takes about a second
+check('scenario lab: replay reports an identical, deterministic result', /Replay is identical/.test(await ev('document.body.innerText')),
+  /Replay differs/.test(await ev('document.body.innerText')) ? 'replay differs' : '');
 await ev(`[...document.querySelectorAll('nav[aria-label="Scenarios"] button')].find(b=>/injection/i.test(b.innerText))?.click()`); await sleep(1500);
 check('scenario lab: a non-rotation scenario disables the slider', await ev(`document.querySelector('#rotation').disabled`));
 

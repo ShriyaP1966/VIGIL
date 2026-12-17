@@ -60,7 +60,7 @@ export const Overview: React.FC<OverviewProps> = ({ onNavigate }) => {
       <div className="bg-bg-elevated/40 border border-border-subtle rounded-lg p-4 flex items-start gap-3">
         <AlertCircle className="w-5 h-5 text-accent-primary shrink-0 mt-0.5" />
         <div className="text-xs text-text-secondary leading-relaxed">
-          <strong className="text-text-primary font-semibold">Synthetic data:</strong> all evidence here is synthetic and the risk indicator is an uncalibrated heuristic. A solid blue line means the same identifier was observed in two incidents. <span className="text-text-primary">It is not proof of one campaign.</span>
+          <strong className="text-text-primary font-semibold">Synthetic data:</strong> all evidence here is synthetic and the risk indicator is an uncalibrated heuristic. A solid line in the graph means the same identifier was observed in two incidents. <span className="text-text-primary">It is not proof of one campaign.</span>
         </div>
       </div>
 

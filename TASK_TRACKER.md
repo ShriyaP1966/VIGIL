@@ -19,6 +19,7 @@
 | **Phase 6** | UI Completion, Call Simulation, QA | 23 Nov 2026 | ✅ Done as scoped, except the owner's remote-device check; the Render backend was deliberately not deployed. Feature freeze declared. Post-hoc tuning experiment reported separately (EXPERIMENTS.md section 10) | **Final Production Deployment** (Vercel on push; Render deliberately not deployed) |
 | **Phase 7** | Documentation, Video, Fresh-Clone & Submit | 24 Nov 2026 | 🟡 Assistant's items done (README, docs, screenshots, demo script, fresh-clone, history audit, deployed-link script check). The repository is public and the MIT licence is added. Owner's items remain: record the video, phone check, submit | **Deployed Link Public Verification** (script done; phone check pending) |
 | **Phase 8** | Buffer & Emergency Fallback | 25 Nov 2026 | ⚪ Pending | Standby monitoring |
+| **Phase 9** | v3.2 redesign: themes, Noir radar look, devil's advocate review, Script DNA | 17 Dec 2026 | ✅ Done as scoped by the owner; the Accept gate is enforced in the interface, not the API; stretch options not started | Vercel redeploys on push to `main` |
 
 ---
 
@@ -242,3 +243,36 @@
 - [ ] Monitor public deployment stability.
 - [ ] Verify submission receipts.
 - [ ] If and only if a genuine submission defect is identified, use Attempt 2.
+
+---
+
+### Phase 9 — v3.2 redesign: themes, Noir radar look, devil's advocate review, Script DNA (17 Dec 2026)
+**Objective:** A light/dark/system theme on tested colour tokens, a readable Intelligence Graph, a review step that shows the case
+against a link before it can be accepted, and a visual Script DNA. Owner approved. No new dependency; algorithms, rules, thresholds
+and results unchanged.
+
+#### Tasks
+- [x] 9.1 Theme system (`2c2da79`): light, dark and system (default) on CSS-variable tokens; no-flash inline script; top-bar toggle and a
+  three-way choice in Settings; every hard-coded colour tokenised; a WCAG AA contrast test computed from the tokens (4.5:1 text, 3:1
+  large text, lines and borders).
+- [x] 9.2 Noir radar look (`c718bbc`): the spec palette, with the values that failed contrast darkened or lightened at the same hue
+  (listed in the development log); JetBrains Mono for headings, labels and numbers, Inter for body; radar sweep on the logo and live
+  badge, range rings behind the graph, risk blips; all animation stops under "reduce motion" (browser-checked). Graph: larger nodes and
+  text, wrapped clusters, fit from the layout's own bounds, compact toolbar and a collapsible legend on phones.
+- [x] Colour is never the only cue: links are solid / dashed / dotted / thick and labelled; Script DNA cells carry a letter and a pattern.
+- [x] 9.3 Script DNA (`255010b`): pure, unit-tested `scriptDna` / `compareDna`; strips on the incident page, the Investigations list,
+  Campaigns (side by side) and the link Inspector, with divergence points outlined. The list and campaign APIs carry the stored stage
+  sequence; the static demo data was regenerated for these fields. Compares script structure only, never who ran a script.
+- [x] 9.4 Devil's advocate review (`6723274`): Accept first shows "The case against this", built only from stored counter-evidence and
+  facts on the record; locked until every item is opened, then a required one-line reason saved as the review note; "No
+  counter-evidence rule fired. That does not mean none exists." when none fired; read-only (still shown) in the hosted demo.
+- [x] 9.5 Version 3.2.0 (badge, `package.json`, `/health`), README (themes, new features, tour), the eight screenshots in both themes.
+- [ ] Stretch options: not started (they need the owner's go-ahead).
+
+#### Done Means Checkpoint
+- [x] Safety invariants I1-I5 unchanged and tested; the review gate only ever sends the ACCEPT decision, and a test shows it never
+  produces `OBSERVED_MATCH` or `ANALYST_VERIFIED_ASSOCIATION`.
+- [~] The Accept gate is enforced in the interface only. The API still accepts ACCEPT without a note, as before (existing backend
+  tests and the review endpoint were left unchanged); a client that calls the API directly is not gated.
+- [x] Browser QA (`scripts/qa_browser.mjs`) in the hosted static mode, dark and light, and in live mode against a scratch database.
+- [x] Screenshots: every file under 200 KB; repository under 5 MB (`preflight.py`).

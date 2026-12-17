@@ -1,4 +1,4 @@
-# VIGIL v3.1: Architecture (as built, at the feature freeze)
+# VIGIL v3.2: Architecture (as built; v3.2 adds themes, the review gate and Script DNA)
 
 > Cross-channel scam intelligence for analysts. **All data is synthetic.** This document describes the code as it is.
 > `PROJECT_BLUEPRINT.md` is the original plan; where the build differs (cuts and deferrals), section 10 says so.
@@ -131,8 +131,21 @@ and supports Back/Forward. `ApiClient` probes `/api/v1/health` (2 s; JSON `{stat
 filters), Investigation detail (tactic timeline, highlighted transcript, risk ledger), Intelligence Graph (with an
 accessible table view), Campaigns (member list, playbook alignment grid, review), Scenario Lab, Simulated Call,
 Reports, Settings. Layout is responsive (a drawer below 768 px). UI states: skeletons, empty states, error banners
-with retry, toasts in a live region. Design tokens live in `tailwind.config.js` (muted text `#8796AB` and critical red
-`#F87171` were lightened after a contrast audit). Untrusted text is rendered only as text nodes.
+with retry, toasts in a live region. Untrusted text is rendered only as text nodes.
+
+**Themes (v3.2).** Colours are CSS-variable RGB triplets defined for light (`:root`) and dark (`.dark`) in
+`src/index.css` and exposed to Tailwind as `rgb(var(--vg-…) / <alpha>)`; components that need a colour in JavaScript
+(graph, transcript) use `cssVar()` from `src/theme/colors.ts`. `src/theme/theme.ts` stores light / dark / system
+(default) in `localStorage` (guarded), and an inline script in `index.html` applies it before first paint.
+`src/theme/contrast.test.ts` parses both token blocks and fails if any text token falls below 4.5:1 (3:1 for large
+text, lines and borders) on any panel colour or on its own badge tint. Animations (radar sweep, risk blip) stop under
+`prefers-reduced-motion`.
+
+**Review gate (v3.2).** `src/components/review/devils_advocate.ts` builds "The case against this" from a link's or
+hypothesis's stored counter-evidence and record, and holds the gate (every item opened, then a one-line reason) that
+`ReviewControls` must pass before it sends ACCEPT; the reason is saved as the review note. The gate is client-side only:
+the review endpoint is unchanged. **Script DNA** (`src/components/dna/`) renders the stored stage sequence as lettered,
+patterned cells and aligns two sequences (longest common subsequence) to mark divergences.
 
 ## 9. Quality, size and deployment gates
 
